@@ -56,7 +56,7 @@ jobs:
           [ -n "$listo" ] || { docker logs sql; exit 1; }
           echo "PRUEBAS_SQLSERVER=Server=localhost;User Id=sa;Password=$CLAVE;TrustServerCertificate=True" >> "$GITHUB_ENV"
       - run: dotnet test -c Release --collect:"XPlat Code Coverage" --results-directory resultados
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: cobertura-${{ matrix.base }}
           path: resultados/**/coverage.cobertura.xml
