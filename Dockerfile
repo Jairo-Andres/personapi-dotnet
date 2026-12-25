@@ -1,3 +1,10 @@
+FROM node:24-slim AS interfaz
+WORKDIR /src/cliente
+COPY cliente/package.json cliente/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY cliente/ ./
+RUN npm run build
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -7,6 +14,7 @@ COPY personapi-dotnet/personapi-dotnet.csproj personapi-dotnet/
 RUN dotnet restore personapi-dotnet/personapi-dotnet.csproj
 
 COPY personapi-dotnet/ personapi-dotnet/
+COPY --from=interfaz /src/personapi-dotnet/wwwroot/app personapi-dotnet/wwwroot/app
 RUN dotnet publish personapi-dotnet/personapi-dotnet.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

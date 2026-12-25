@@ -163,12 +163,12 @@ public partial class WebTests(AppFixture app) : AppTest(app)
     }
 
     [Fact]
-    public async Task La_sesion_de_la_web_no_sirve_para_la_api()
+    public async Task La_sesion_de_la_web_no_permite_escribir_en_la_api_sin_token_csrf()
     {
         Client.DefaultRequestHeaders.Authorization = null;
 
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync("/PersonaView")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await Client.GetAsync("/api/Persona")).StatusCode);
+        await (await Client.PostAsJsonAsync("/api/Persona", Datos.Persona())).AssertProblemaAsync(HttpStatusCode.BadRequest);
     }
 
     [Fact]

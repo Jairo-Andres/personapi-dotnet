@@ -6,3 +6,6 @@
 .env
 docs
 personapi-dotnet.Tests
+**/node_modules
+cliente/.angular
+personapi-dotnet/wwwroot/app

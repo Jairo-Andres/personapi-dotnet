@@ -1,12 +1,13 @@
 # Arquitectura
 
-Es un monolito en ASP.NET Core con dos entradas, la API REST y las páginas Razor, sobre los mismos servicios. Para cuatro tablas y un equipo pequeño, un solo despliegue es lo más simple de operar.
+Es un monolito en ASP.NET Core: una API REST, que usa la interfaz Angular, y unas páginas Razor que funcionan sin JavaScript, sobre los mismos servicios. Para cuatro tablas y un equipo pequeño, un solo despliegue es lo más simple de operar.
 
 ## Capas
 
 ```mermaid
 flowchart TD
-    C[Cliente HTTP] --> A[Controllers/Api]
+    C[Otros clientes] -- token --> A[Controllers/Api]
+    G[Interfaz Angular<br/>/app] -- "cookie + CSRF" --> A
     N[Navegador] --> W[Controllers/Web + Views]
     A --> S[Services]
     W --> S
@@ -17,17 +18,31 @@ flowchart TD
 
 | Carpeta | Responsabilidad |
 |---|---|
+| `cliente/` | Interfaz Angular; al compilarla queda en `wwwroot/app` |
 | `Auth/` | Inicio de sesión, tokens, roles y límite de intentos |
 | `Contracts/` | Datos que entran y salen, con sus validaciones |
 | `Controllers/Api/` | Traduce resultados a códigos HTTP |
 | `Controllers/Web/` | Traduce resultados a mensajes en el formulario; exige el token CSRF |
 | `Services/` | Reglas: duplicados, referencias y qué se puede borrar |
 | `Data/` | Modelo de EF Core, historial de cambios, elección de proveedor y datos de ejemplo |
-| `Views/`, `wwwroot/` | Páginas y estilos propios, sin JavaScript |
+| `Views/`, `wwwroot/` | Páginas y estilos sin JavaScript |
 | `Infrastructure/` | Errores no previstos, cabeceras, telemetría, formato de los datos y comprobación de salud |
 | `Migrations/` | Esquema de SQL Server |
 
 Los controladores no consultan la base de datos y los servicios no conocen HTTP. Por eso una regla nueva se escribe una vez y vale para la API y para la web.
+
+## Interfaz Angular
+
+Componentes independientes con señales, sin NgModules ni zone.js. Cada página se descarga al entrar en ella.
+
+| Carpeta de `cliente/src/app/` | Responsabilidad |
+|---|---|
+| `nucleo/` | Sesión, guardias, contratos de la API, errores y operaciones de edición |
+| `paginas/` | Una por ruta. Piden sus datos con `httpResource` |
+| `piezas/` | Carné, líneas de seguridad, ventana de edición, buscador y paginador |
+| `graficos/` | Gráficos en HTML y CSS, cada uno con su tabla equivalente |
+
+La búsqueda y la página actual van en la dirección, así que se pueden compartir y el botón Atrás funciona.
 
 ## Modelo de datos
 
@@ -80,15 +95,15 @@ Los usuarios y roles están en las tablas `AspNet*` de ASP.NET Core Identity.
 
 ```mermaid
 flowchart LR
-    P{¿Ruta?} -- "/api" --> T[Token JWT]
-    P -- "páginas" --> K[Cookie + token CSRF]
+    P{¿Qué llega?} -- "token en la cabecera" --> T[Token JWT]
+    P -- "cookie del navegador" --> K[Cookie + token CSRF para escribir]
     T --> R{Rol}
     K --> R
     R -- Lector --> C[Consultar]
     R -- Editor --> E[Consultar y cambiar]
 ```
 
-- Todo exige sesión salvo el inicio, el login, la página de error y `/health`.
+- Todo exige sesión salvo el inicio, el login, la página de error, `/health` y los archivos de la interfaz, que no contienen datos.
 - Cinco contraseñas incorrectas seguidas bloquean la cuenta cinco minutos. Además hay un límite de diez intentos por minuto y dirección IP.
 - La respuesta no revela si el usuario existe.
 - Las páginas solo cargan recursos propios (CSP), no se pueden incrustar en otro sitio y, fuera de desarrollo, exigen HTTPS (HSTS).
@@ -100,6 +115,7 @@ flowchart LR
 | Creado | 201 | El recurso, con su URL en `Location` |
 | Editado o eliminado | 204 | Vacío |
 | Datos inválidos, o persona o profesión que no existe | 400 | `ValidationProblemDetails`, con el campo |
+| Escritura con la cookie y sin un token CSRF válido | 400 | `ProblemDetails` |
 | Sin token, o token caducado o alterado | 401 | `ProblemDetails` |
 | Sin el rol necesario | 403 | `ProblemDetails` |
 | No encontrado | 404 | `ProblemDetails` |

@@ -66,11 +66,13 @@ Guardar contraseñas, bloquear cuentas y comparar sin fugas de tiempo son cosas 
 
 **Coste:** añade siete tablas, más de las que se usan hoy.
 
-## 11. Token para la API, cookie para las páginas
+## 11. Cookie para el navegador, token para los demás
 
-Cada entrada acepta solo lo suyo. Si la API admitiera la cookie, otra web podría usar la sesión del navegador para llamarla. Guardar el token en el navegador para usarlo en las páginas lo expondría a cualquier script.
+La interfaz Angular no guarda ningún token: en `localStorage` lo podría leer cualquier script que se colara en la página. Usa una cookie `HttpOnly`, que JavaScript no puede leer.
 
-**Coste:** hay dos mecanismos que mantener, aunque comparten usuarios y roles.
+El navegador envía esa cookie solo, y otra web podría aprovecharlo. Por eso, con cookie, la API exige en toda escritura una cabecera `X-XSRF-TOKEN` ligada al usuario; Angular la pone sin configurar nada. Si llega un token JWT, manda el token y no hace falta.
+
+**Coste:** hay dos mecanismos que mantener, aunque comparten usuarios y roles. La interfaz debe servirse desde el mismo dominio que la API.
 
 ## 12. Cerrado por defecto
 
@@ -98,9 +100,9 @@ Guarda qué campos cambiaron, pero no sus valores. Copiarlos conservaría datos 
 
 **Coste:** no permite deshacer un cambio. Lo que se modifique directamente en la base de datos no queda anotado. La clave sí se guarda, y en una persona es su cédula.
 
-## 16. Estilos propios, sin marco ni JavaScript
+## 16. Estilos propios, sin marco de CSS
 
-Las páginas cargaban Bootstrap y jQuery, unos 8 MB en el repositorio, para un menú desplegable y unos botones. Ahora hay una hoja de estilos y una tipografía servida desde el propio sitio. Las listas pasan de tabla a tarjetas en el móvil y los colores siguen el modo claro u oscuro del sistema.
+Las páginas Razor cargaban Bootstrap y jQuery, unos 8 MB en el repositorio, para un menú desplegable y unos botones. Ahora hay una hoja de estilos y una tipografía servida desde el propio sitio. Las listas pasan de tabla a tarjetas en el móvil y los colores siguen el modo claro u oscuro del sistema.
 
 **Coste:** la validación completa la hace el servidor; el navegador solo comprueba lo básico, como los campos obligatorios. Un componente complejo habría que escribirlo.
 
@@ -111,3 +113,23 @@ OpenTelemetry envía trazas, métricas y registros a Application Insights cuando
 La dirección de una persona lleva su cédula. Por eso se envía la plantilla de la ruta, `/api/Persona/{id}`, y nunca la dirección real ni los parámetros. Una prueba lo comprueba sobre lo que saldría del proceso.
 
 **Coste:** en las trazas se ve qué operación falló, pero no sobre qué registro. Si la base de datos rechaza una clave repetida por dos peticiones simultáneas, su mensaje de error puede incluir esa clave.
+
+## 18. Angular servido por la misma aplicación
+
+Al compilar, la interfaz queda en `wwwroot/app` y la sirve ASP.NET Core. Es un solo despliegue, no hace falta CORS y la cookie de sesión funciona sin excepciones.
+
+Se eligió Angular porque trae formularios, rutas y protección CSRF, y es una pareja habitual de .NET. Los gráficos son HTML y CSS: una biblioteca pesaría más que toda la interfaz para cuatro dibujos sencillos.
+
+**Coste:** compilar el proyecto completo exige también Node.
+
+## 19. Las páginas Razor se quedan
+
+Funcionan sin JavaScript y usan los mismos servicios, así que las reglas no se duplican. También permiten buscar un teléfono o un estudio entre todos.
+
+**Coste:** son dos interfaces que mantener. Si nadie las usara, serían lo primero que quitar.
+
+## 20. Los estilos de Angular van en archivos globales
+
+Lo habitual es que cada componente lleve los suyos, pero Angular los inserta en la página al vuelo y la CSP solo admite estilos de archivos propios. Permitirlos obligaría a aflojarla o a generar un valor distinto en cada respuesta.
+
+**Coste:** los nombres de clase son comunes a toda la interfaz y hay que evitar que choquen.

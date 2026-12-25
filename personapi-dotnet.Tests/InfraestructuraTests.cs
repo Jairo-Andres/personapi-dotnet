@@ -39,12 +39,16 @@ public class InfraestructuraTests(AppFixture app) : AppTest(app)
         {
             await db.GetService<IMigrator>().MigrateAsync("20241016011229_InitialCreate");
             await DemoData.SeedAsync(db);
+            async Task<(int, int, int)> ContarAsync() =>
+                (await db.Personas.CountAsync(), await db.Estudios.CountAsync(), await db.Telefonos.CountAsync());
+            var (personas, estudios, telefonos) = await ContarAsync();
 
             await db.Database.MigrateAsync();
 
-            Assert.Equal((3, 3, 3), (await db.Personas.CountAsync(), await db.Estudios.CountAsync(), await db.Telefonos.CountAsync()));
+            Assert.Equal((personas, estudios, telefonos), await ContarAsync());
+            var borrados = await db.Estudios.CountAsync(e => e.IdProf == 1);
             await db.Profesions.Where(p => p.Id == 1).ExecuteDeleteAsync();
-            Assert.Equal(2, await db.Estudios.CountAsync());
+            Assert.Equal(estudios - borrados, await db.Estudios.CountAsync());
         }
         finally
         {

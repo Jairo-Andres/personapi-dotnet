@@ -28,7 +28,16 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cliente/package-lock.json
+      - name: Compilar la interfaz
+        working-directory: cliente
+        run: npm ci && npm run build
       - run: dotnet publish personapi-dotnet -c Release -o publicado
+      - run: test -f publicado/wwwroot/app/index.html
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -55,5 +64,6 @@ jobs:
           token=$(curl -fsS "$URL/api/Auth/login" -H 'Content-Type: application/json' \
             -d '{"usuario":"lector","clave":"Lector-2026"}' | jq -r .token)
           curl -fsS "$URL/api/Persona" -H "Authorization: Bearer $token" | jq -e '.total > 0'
+          curl -fsS "$URL/app/" | grep -q '<app-raiz>'
         env:
           URL: ${{ vars.AZURE_APP_URL }}

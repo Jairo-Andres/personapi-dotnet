@@ -9,12 +9,19 @@ Las pruebas arrancan la aplicación completa y la usan por HTTP contra una base 
 | `PersonaApiTests`, `ProfesionApiTests`, `EstudioApiTests`, `TelefonoApiTests` | Operaciones, validaciones, duplicados, referencias y 404 |
 | `WebTests` | Páginas, formularios con y sin token CSRF y mensajes al usuario |
 | `AuthTests` | Tokens, roles, bloqueo de cuentas, límite de intentos y que toda escritura exija el rol Editor |
+| `SesionTests` | La cookie de la interfaz: no se escribe sin token CSRF ni con el de otra persona |
+| `ResumenTests`, `ClienteWebTests` | Datos de los gráficos y ficha; rutas y caché de la interfaz Angular |
 | `HistorialTests` | Quién, qué y cuándo; que no se guarden valores ni operaciones fallidas |
 | `TelemetriaTests` | Que ninguna cédula salga hacia Application Insights |
 | `ListasTests` | Páginas completas y sin repetidos, y búsqueda con comodines de SQL |
 | `InfraestructuraTests` | Migraciones al día, cabeceras de seguridad, actualización de una base de 2024, salud, errores inesperados y configuración inválida |
 
-Son 142 casos y tardan unos 40 segundos en una tablet. Uno necesita SQL Server y se omite con SQLite.
+Son 156 casos y tardan alrededor de un minuto y medio en una tablet. Uno necesita SQL Server y se omite con SQLite.
+
+La interfaz Angular tiene las suyas en `cliente/`:
+
+- **23 unitarias** (Vitest): sesión, errores de la API, series de los gráficos y líneas de los carnés.
+- **6 recorridos** (Playwright), cada uno en escritorio y en móvil, con API y base de datos reales. Uno crea y elimina a una persona completa; dos abren todas las pantallas, en modo claro y oscuro, y fallan si hay un error en la consola, algo se desborda o axe encuentra un problema (WCAG 2.1 AA).
 
 ## Ejecutarlas
 
@@ -34,7 +41,7 @@ También se puede ejecutar el proyecto directamente. Es lo que funciona en Ubunt
 dotnet run --project personapi-dotnet.Tests
 ```
 
-La CI ejecuta las dos variantes, mide la cobertura, revisa formato y vulnerabilidades, y levanta `docker compose` con SQL Server.
+La CI ejecuta las dos variantes, mide la cobertura, revisa formato y vulnerabilidades, compila y prueba la interfaz, y la recorre en Chromium sobre `docker compose` con SQL Server.
 
 ## Fallos encontrados en la versión de 2024
 
@@ -60,4 +67,4 @@ Para comprobarlo se reintrodujeron a propósito cinco defectos en una copia: sin
 
 - Dos peticiones simultáneas reales: se simula el error que devolvería la base de datos.
 - Rendimiento y carga.
-- Aspecto visual en distintos navegadores. Las 28 pantallas se revisaron a mano en Chromium, en escritorio, móvil y modo oscuro, y con axe (WCAG 2.1 AA) sin avisos.
+- Aspecto visual en distintos navegadores. Todo se revisó en Chromium; no se ha probado en Firefox ni en Safari.

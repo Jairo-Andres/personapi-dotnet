@@ -1,0 +1,5 @@
+{
+  "/api": { "target": "http://localhost:5135" },
+  "/fonts": { "target": "http://localhost:5135" },
+  "/favicon.svg": { "target": "http://localhost:5135" }
+}

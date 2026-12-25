@@ -1,0 +1,116 @@
+@font-face {
+    font-family: 'Schibsted Grotesk';
+    src: url('/fonts/schibsted-grotesk.woff2') format('woff2');
+    font-weight: 400 900;
+    font-display: swap;
+}
+
+/* La paleta sale de la cédula: amarillo, tinta y las líneas de seguridad. */
+:root {
+    color-scheme: light dark;
+    --papel: light-dark(#ffffff, #11152a);
+    --fondo: light-dark(#f3f4fa, #0b0e1d);
+    --tinta: light-dark(#161b33, #eceef8);
+    --tenue: light-dark(#565d7a, #a9afca);
+    --linea: light-dark(#d9dce8, #30375a);
+    --borde: light-dark(#868da8, #6b739b);
+    --accion: light-dark(#2440c4, #a9b8ff);
+    --accion-texto: light-dark(#ffffff, #11152a);
+    --peligro: light-dark(#b3261e, #ffb1a8);
+    --amarillo: #ffcf3f;
+    --amarillo-claro: #ffe08a;
+    --negro: #161b33;
+    --ocre: #b97a00;
+    --coral: #d9573a;
+    /* Colores de los gráficos, comprobados para daltonismo y contraste en cada modo. */
+    --serie-1: light-dark(#2440c4, #6b82ff);
+    --serie-2: light-dark(#b98000, #b98200);
+    --serie-3: light-dark(#c2366b, #e0568a);
+    --serie-4: light-dark(#7d8399, #868da8);
+    --radio: 8px;
+    --salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--tinta);
+    font:
+        1rem/1.55 'Schibsted Grotesk',
+        system-ui,
+        sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd {
+    margin: 0;
+}
+ul,
+ol {
+    padding: 0;
+    list-style: none;
+}
+
+h1 {
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.9rem);
+    line-height: 1.05;
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 700;
+}
+a {
+    color: var(--accion);
+    text-underline-offset: 0.2em;
+}
+:focus-visible {
+    outline: 3px solid var(--accion);
+    outline-offset: 2px;
+}
+main:focus {
+    outline: none;
+}
+.tenue,
+small {
+    color: var(--tenue);
+}
+.entrada {
+    max-width: 60ch;
+    color: var(--tenue);
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+}
+
+::view-transition-group(*) {
+    animation-duration: 0.38s;
+    animation-timing-function: var(--salida);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -72,13 +72,15 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
     app.UseSwaggerUI();
 }
 
-app.UseStaticFiles();
+app.UseStaticFiles(ClienteWeb.StaticFiles);
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseApiAntiforgery();
 app.UseAuthorization();
 
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapClienteWeb();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

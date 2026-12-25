@@ -18,3 +18,11 @@ TestResults/
 
 # Secretos
 .env
+
+# Interfaz Angular
+node_modules/
+.angular/
+out-tsc/
+test-results/
+playwright-report/
+personapi-dotnet/wwwroot/app/

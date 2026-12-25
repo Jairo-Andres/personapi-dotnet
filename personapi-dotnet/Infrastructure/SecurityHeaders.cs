@@ -2,9 +2,9 @@ namespace personapi_dotnet.Infrastructure;
 
 public static class SecurityHeaders
 {
-    // Las páginas solo cargan recursos propios. Bootstrap incrusta sus iconos como data:.
+    // Las páginas solo cargan recursos propios, sin scripts ni estilos incrustados.
     private const string Csp =
-        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) => app.Use((context, next) =>
     {

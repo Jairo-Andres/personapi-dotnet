@@ -1,0 +1,4 @@
+package-lock.json
+.angular
+test-results
+playwright-report
