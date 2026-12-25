@@ -22,9 +22,9 @@ public class PersonaApiTests(AppFixture app) : AppTest(app)
         await Client.CrearAsync("Persona", Datos.Persona(200));
         await Client.CrearAsync("Persona", Datos.Persona(100));
 
-        var personas = await Client.GetFromJsonAsync<List<PersonaDto>>("/api/Persona");
+        var personas = await Client.GetFromJsonAsync<PagedResult<PersonaDto>>("/api/Persona");
 
-        Assert.Equal([100, 200], personas!.Select(p => p.Cc));
+        Assert.Equal([100, 200], personas!.Items.Select(p => p.Cc));
     }
 
     [Fact]

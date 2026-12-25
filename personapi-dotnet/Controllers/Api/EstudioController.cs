@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using personapi_dotnet.Auth;
 using personapi_dotnet.Contracts;
 using personapi_dotnet.Services;
 
@@ -8,7 +10,8 @@ public class EstudioController(EstudioService service) : ApiControllerBase
 {
     /// <summary>Lista los estudios.</summary>
     [HttpGet]
-    public async Task<IReadOnlyList<EstudioDto>> List(CancellationToken ct) => await service.ListAsync(ct);
+    public async Task<PagedResult<EstudioDto>> List([FromQuery] ListQuery query, CancellationToken ct) =>
+        await service.ListAsync(query, ct);
 
     /// <summary>Busca un estudio.</summary>
     [HttpGet("{idProf:int}/{ccPer:long}")]
@@ -21,6 +24,7 @@ public class EstudioController(EstudioService service) : ApiControllerBase
     /// <response code="400">Datos inválidos, o la persona o la profesión no existen.</response>
     /// <response code="409">Esa persona ya tiene esa profesión.</response>
     [HttpPost]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -35,6 +39,7 @@ public class EstudioController(EstudioService service) : ApiControllerBase
     /// <summary>Reemplaza los datos de un estudio.</summary>
     /// <response code="400">Datos inválidos, o el identificador no coincide con el de la URL.</response>
     [HttpPut("{idProf:int}/{ccPer:long}")]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -55,6 +60,7 @@ public class EstudioController(EstudioService service) : ApiControllerBase
 
     /// <summary>Elimina un estudio.</summary>
     [HttpDelete("{idProf:int}/{ccPer:long}")]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> Delete(int idProf, long ccPer, CancellationToken ct) =>

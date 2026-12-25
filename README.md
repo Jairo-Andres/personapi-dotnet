@@ -16,6 +16,8 @@ Empezó como laboratorio universitario de Arquitectura de Software. Después lo 
 | Formularios sin protección CSRF | Token obligatorio en todos |
 | Contraseña de la base en el repositorio | Variables de entorno; sin configurar, no arranca |
 | Reglas repetidas en ocho controladores | Una capa de servicios compartida |
+| Sin inicio de sesión | JWT en la API, cookie en la web y dos roles |
+| Listas completas | Paginación y búsqueda |
 | Sin pruebas | Pruebas automáticas con SQLite y SQL Server |
 
 ![Una persona con teléfonos no se puede borrar y la página explica por qué](docs/img/borrado-rechazado.png)
@@ -34,6 +36,13 @@ dotnet run --project personapi-dotnet
 
 - Páginas web: <http://localhost:5135>
 - API en Swagger: <http://localhost:5135/swagger>
+
+En desarrollo hay dos usuarios de ejemplo:
+
+| Usuario | Contraseña | Puede |
+|---|---|---|
+| `lector` | `Lector-2026` | Consultar |
+| `editor` | `Editor-2026` | Consultar, crear, editar y eliminar |
 
 **Con Docker y SQL Server** (requiere un equipo x86-64):
 
@@ -55,10 +64,16 @@ Queda en <http://localhost:8095>.
 
 ![Endpoints documentados en Swagger](docs/img/swagger.png)
 
-Todas admiten `GET`, `POST`, `PUT` y `DELETE`. `/health` indica si hay conexión con la base.
+Todas admiten `GET`, `POST`, `PUT` y `DELETE`. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
+
+Primero se pide un token en `/api/Auth/login`. En Swagger se pega en el botón **Authorize**.
 
 ```bash
-curl -X POST http://localhost:5135/api/Telefono -H 'Content-Type: application/json' \
+TOKEN=$(curl -s http://localhost:5135/api/Auth/login -H 'Content-Type: application/json' \
+  -d '{"usuario":"editor","clave":"Editor-2026"}' | jq -r .token)
+
+curl -X POST http://localhost:5135/api/Telefono \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"num":"3001234567","oper":"Claro","duenio":999}'
 ```
 
@@ -69,6 +84,19 @@ curl -X POST http://localhost:5135/api/Telefono -H 'Content-Type: application/js
   "errors": { "Duenio": ["No existe una persona con esa cédula."] }
 }
 ```
+
+## Publicarlo
+
+Fuera de desarrollo no hay usuarios, claves ni datos de ejemplo. Se configura con variables de entorno:
+
+| Variable | Valor |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | Conexión a SQL Server |
+| `Auth__JwtKey` | Al menos 32 bytes aleatorios: `openssl rand -base64 48` |
+| `Auth__Users__0__Name`, `__Password`, `__Role` | Primer usuario; el rol es `Editor` o `Lector` |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` si hay un proxy delante |
+
+Las migraciones se aplican como un paso del despliegue: ver [Decisiones técnicas](docs/DECISIONES.md#8-migrar-al-arrancar-solo-fuera-de-producción).
 
 ## Desarrollo
 
@@ -88,5 +116,6 @@ dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambia
 
 ## Límites actuales
 
-- **No tiene inicio de sesión.** Cualquiera que llegue a la aplicación puede cambiar los datos: no la publiques con datos reales.
-- Las listas no están paginadas.
+- Los usuarios se crean por configuración: no hay registro, recuperación de contraseña ni pantalla para administrarlos.
+- Un token sigue siendo válido hasta que caduca (una hora), aunque al usuario se le quite el rol.
+- No guarda quién hizo cada cambio.

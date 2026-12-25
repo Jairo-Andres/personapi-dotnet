@@ -24,7 +24,7 @@ public class EstudioApiTests(AppFixture app) : AppTest(app)
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<EstudioDto>("/api/Estudio/1/100"));
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync("/api/Estudio/1/100")).StatusCode);
-        Assert.Empty((await Client.GetFromJsonAsync<List<EstudioDto>>("/api/Estudio"))!);
+        Assert.Empty((await Client.GetFromJsonAsync<PagedResult<EstudioDto>>("/api/Estudio"))!.Items);
     }
 
     [Theory]

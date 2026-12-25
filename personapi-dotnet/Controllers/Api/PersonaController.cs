@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using personapi_dotnet.Auth;
 using personapi_dotnet.Contracts;
 using personapi_dotnet.Services;
 
@@ -8,7 +10,8 @@ public class PersonaController(PersonaService service) : ApiControllerBase
 {
     /// <summary>Lista las personas.</summary>
     [HttpGet]
-    public async Task<IReadOnlyList<PersonaDto>> List(CancellationToken ct) => await service.ListAsync(ct);
+    public async Task<PagedResult<PersonaDto>> List([FromQuery] ListQuery query, CancellationToken ct) =>
+        await service.ListAsync(query, ct);
 
     /// <summary>Busca una persona.</summary>
     [HttpGet("{id:long}")]
@@ -21,6 +24,7 @@ public class PersonaController(PersonaService service) : ApiControllerBase
     /// <response code="400">Datos inválidos.</response>
     /// <response code="409">Ya hay una persona con esa cédula.</response>
     [HttpPost]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -35,6 +39,7 @@ public class PersonaController(PersonaService service) : ApiControllerBase
     /// <summary>Reemplaza los datos de una persona.</summary>
     /// <response code="400">Datos inválidos, o el identificador no coincide con el de la URL.</response>
     [HttpPut("{id:long}")]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -51,6 +56,7 @@ public class PersonaController(PersonaService service) : ApiControllerBase
     /// <summary>Elimina una persona.</summary>
     /// <response code="409">La persona tiene teléfonos o estudios registrados.</response>
     [HttpDelete("{id:long}")]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

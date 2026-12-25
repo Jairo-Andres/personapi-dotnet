@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using personapi_dotnet.Auth;
 using personapi_dotnet.Contracts;
 using personapi_dotnet.Services;
 
@@ -8,7 +10,8 @@ public class TelefonoController(TelefonoService service) : ApiControllerBase
 {
     /// <summary>Lista los teléfonos.</summary>
     [HttpGet]
-    public async Task<IReadOnlyList<TelefonoDto>> List(CancellationToken ct) => await service.ListAsync(ct);
+    public async Task<PagedResult<TelefonoDto>> List([FromQuery] ListQuery query, CancellationToken ct) =>
+        await service.ListAsync(query, ct);
 
     /// <summary>Busca un teléfono.</summary>
     [HttpGet("{num}")]
@@ -21,6 +24,7 @@ public class TelefonoController(TelefonoService service) : ApiControllerBase
     /// <response code="400">Datos inválidos, o el dueño no existe.</response>
     /// <response code="409">Ese número ya está registrado.</response>
     [HttpPost]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -35,6 +39,7 @@ public class TelefonoController(TelefonoService service) : ApiControllerBase
     /// <summary>Reemplaza los datos de un teléfono.</summary>
     /// <response code="400">Datos inválidos, el dueño no existe, o el identificador no coincide con el de la URL.</response>
     [HttpPut("{num}")]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -50,6 +55,7 @@ public class TelefonoController(TelefonoService service) : ApiControllerBase
 
     /// <summary>Elimina un teléfono.</summary>
     [HttpDelete("{num}")]
+    [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> Delete(string num, CancellationToken ct) =>

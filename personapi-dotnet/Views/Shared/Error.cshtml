@@ -1,12 +1,13 @@
 @model ErrorViewModel
 @{
+    var demasiados = Model.Codigo == StatusCodes.Status429TooManyRequests;
     var noEncontrado = Model.Codigo == StatusCodes.Status404NotFound;
     ViewData["Title"] = noEncontrado ? "No encontrado" : "Error";
 }
 
 <h1>@(noEncontrado ? "No encontramos lo que buscas" : "No se pudo completar la operación")</h1>
-<p>@(noEncontrado ? "Puede que se haya eliminado o que el enlace esté mal escrito." : "Vuelve a intentarlo. Si se repite, avisa con este código:")</p>
-@if (!noEncontrado)
+<p>@(noEncontrado ? "Puede que se haya eliminado o que el enlace esté mal escrito." : demasiados ? "Demasiados intentos. Espera un minuto y vuelve a probar." : "Vuelve a intentarlo. Si se repite, avisa con este código:")</p>
+@if (!noEncontrado && !demasiados)
 {
     <p><code>@Model.RequestId</code></p>
 }

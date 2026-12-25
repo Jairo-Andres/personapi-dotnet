@@ -1,4 +1,4 @@
-@inject IWebHostEnvironment Entorno
+@inject IConfiguration Configuracion
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -23,11 +23,22 @@
                         <li class="nav-item"><a class="nav-link text-dark" asp-controller="ProfesionView" asp-action="Index">Profesiones</a></li>
                         <li class="nav-item"><a class="nav-link text-dark" asp-controller="EstudioView" asp-action="Index">Estudios</a></li>
                         <li class="nav-item"><a class="nav-link text-dark" asp-controller="TelefonoView" asp-action="Index">Teléfonos</a></li>
-                        @if (Entorno.IsDevelopment())
+                        @if (Configuracion.GetValue<bool>("Swagger:Enabled"))
                         {
                             <li class="nav-item"><a class="nav-link text-dark" href="/swagger">API</a></li>
                         }
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-flex align-items-center">
+                            <span class="navbar-text me-3">@User.Identity.Name</span>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Cuenta" asp-action="Login">Entrar</a>
+                    }
                 </div>
             </div>
         </nav>

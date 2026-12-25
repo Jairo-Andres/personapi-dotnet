@@ -7,8 +7,18 @@ namespace personapi_dotnet.Services;
 
 public class PersonaService(PersonaDbContext db)
 {
-    public async Task<IReadOnlyList<PersonaDto>> ListAsync(CancellationToken ct) =>
-        (await db.Personas.AsNoTracking().OrderBy(p => p.Cc).ToListAsync(ct)).ConvertAll(PersonaDto.From);
+    public Task<PagedResult<PersonaDto>> ListAsync(ListQuery query, CancellationToken ct)
+    {
+        IQueryable<Persona> rows = db.Personas;
+        if (query.LikePattern() is { } like)
+        {
+            rows = rows.Where(p => EF.Functions.Like(p.Cc.ToString(), like, Paging.Escape)
+                || EF.Functions.Like(p.Nombre, like, Paging.Escape)
+                || EF.Functions.Like(p.Apellido, like, Paging.Escape));
+        }
+
+        return rows.OrderBy(p => p.Cc).ToPageAsync(query, PersonaDto.From, ct);
+    }
 
     public async Task<PersonaDto?> GetAsync(long cc, CancellationToken ct) =>
         await db.Personas.FindAsync([cc], ct) is { } persona ? PersonaDto.From(persona) : null;
