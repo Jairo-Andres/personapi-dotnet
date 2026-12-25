@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      microsoft: { patterns: ["Microsoft.*", "dotnet-ef"] }
+    ignore:
+      # .NET 10 es la versión LTS: el salto a otra versión mayor se decide a mano.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: dotnet-ef
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
