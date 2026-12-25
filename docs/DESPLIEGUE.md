@@ -1,0 +1,53 @@
+# Despliegue en Azure
+
+La demo usa solo niveles gratuitos y se crea con [infra/main.bicep](../infra/main.bicep).
+
+```mermaid
+flowchart LR
+    G[GitHub Actions<br/>rama main] -- "OIDC, sin secretos" --> I[Identidad de despliegue]
+    I -- migraciones --> D[(Azure SQL<br/>oferta gratuita)]
+    I -- publicar --> A[App Service F1]
+    U[Navegador] -- HTTPS --> A
+    A -- "identidad administrada" --> D
+```
+
+| Recurso | Nivel | Límite |
+|---|---|---|
+| App Service (Linux) | F1 | 60 minutos de CPU al día; se duerme sin uso |
+| Azure SQL Database | Oferta gratuita, sin servidor | 100 000 segundos de vCore al mes |
+
+**No genera cargos por la base:** al agotar la cuota se pausa hasta el mes siguiente. Tras un rato sin uso, la primera visita puede tardar uno o dos minutos, porque despiertan la aplicación y la base.
+
+## Seguridad
+
+- **No hay contraseñas de base de datos.** El servidor SQL solo admite identidades de Entra ID.
+- **Permisos mínimos:** la aplicación lee y escribe datos, pero no cambia el esquema. Las migraciones las aplica la identidad de despliegue.
+- **GitHub no guarda secretos de Azure.** Azure confía en los tokens de la rama `main` de este repositorio.
+- La publicación con usuario y contraseña está desactivada, y todo el tráfico va por HTTPS.
+
+## Crear el entorno
+
+```bash
+az group create -n personapi-demo -l canadacentral
+az deployment group create -g personapi-demo -f infra/main.bicep -p \
+  appName=personapi-dotnet \
+  githubRepo=Jairo-Andres/personapi-dotnet \
+  sqlAdminLogin="$(az ad signed-in-user show --query userPrincipalName -o tsv)" \
+  sqlAdminObjectId="$(az ad signed-in-user show --query id -o tsv)" \
+  jwtKey="$(openssl rand -base64 48)" \
+  editorPassword='<elige una>'
+```
+
+Después:
+
+1. Ejecuta [infra/permisos.sql](../infra/permisos.sql) en la base para autorizar a las dos identidades.
+2. En GitHub, en *Settings → Secrets and variables → Actions → Variables*, define `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_APP_NAME`, `AZURE_APP_URL` y `AZURE_SQL_SERVER`. Son identificadores, no secretos.
+3. Lanza el flujo **Desplegar en Azure**. A partir de ahí se ejecuta solo cuando la CI de `main` termina bien.
+
+Volver a desplegar la infraestructura con otra `jwtKey` cierra las sesiones de la API. Cambiar `editorPassword` no modifica un usuario que ya existe.
+
+## Borrarlo todo
+
+```bash
+az group delete -n personapi-demo
+```

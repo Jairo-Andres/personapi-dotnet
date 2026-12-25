@@ -1,0 +1,59 @@
+name: Desplegar en Azure
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: desplegar
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  desplegar:
+    # Solo si la CI de main pasó. Un pull request, aunque venga de una rama llamada main, no despliega.
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet publish personapi-dotnet -c Release -o publicado
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Aplicar migraciones
+        env:
+          ConnectionStrings__DefaultConnection: "Server=tcp:${{ vars.AZURE_SQL_SERVER }},1433;Database=persona_db;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60"
+        run: |
+          dotnet tool restore
+          # La base gratuita se pausa sola y puede tardar un minuto en despertar.
+          for intento in 1 2 3 4; do
+            dotnet ef database update --project personapi-dotnet && exit 0
+            sleep 20
+          done
+          exit 1
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_APP_NAME }}
+          package: publicado
+      - name: Comprobar que responde
+        run: |
+          curl -fsS --retry 20 --retry-delay 10 --retry-all-errors --max-time 120 "$URL/health"
+          token=$(curl -fsS "$URL/api/Auth/login" -H 'Content-Type: application/json' \
+            -d '{"usuario":"lector","clave":"Lector-2026"}' | jq -r .token)
+          curl -fsS "$URL/api/Persona" -H "Authorization: Bearer $token" | jq -e '.total > 0'
+        env:
+          URL: ${{ vars.AZURE_APP_URL }}
