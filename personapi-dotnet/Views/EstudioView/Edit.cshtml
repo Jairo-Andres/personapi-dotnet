@@ -1,8 +1,9 @@
-﻿@model personapi_dotnet.Models.Entities.Estudio
+@model EstudioDto
 
 <h2>Editar Estudio</h2>
 
 <form asp-action="Edit" method="post" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <input type="hidden" asp-for="IdProf" />
     <input type="hidden" asp-for="CcPer" />
     <div class="form-group">

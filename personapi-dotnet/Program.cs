@@ -1,72 +1,55 @@
-using Microsoft.EntityFrameworkCore;
-using personapi_dotnet.Models.Entities;
-using personapi_dotnet.Repositories;
+using System.Reflection;
+using Microsoft.OpenApi;
+using personapi_dotnet.Data;
+using personapi_dotnet.Infrastructure;
+using personapi_dotnet.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Agregar servicios de Swagger
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();  // Esto debería ser suficiente para generar la documentación Swagger
+builder.AddDatabase();
+builder.Services.AddScoped<PersonaService>();
+builder.Services.AddScoped<ProfesionService>();
+builder.Services.AddScoped<EstudioService>();
+builder.Services.AddScoped<TelefonoService>();
 
-// Configurar para escuchar en todas las interfaces (0.0.0.0) y en el puerto 80
-builder.WebHost.UseUrls("http://0.0.0.0:80");
-
-// Agregar servicios al contenedor
 builder.Services.AddControllersWithViews();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("base-de-datos");
 
-// Configurar Entity Framework y la cadena de conexión
-builder.Services.AddDbContext<PersonaDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Registrar repositorios
-builder.Services.AddScoped<PersonaRepository>();
-builder.Services.AddScoped<ProfesionRepository>();
-builder.Services.AddScoped<EstudioRepository>();
-builder.Services.AddScoped<TelefonoRepository>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "personapi-dotnet",
+        Version = "v1",
+        Description = "Gestión de personas, profesiones, estudios y teléfonos.",
+    });
+    options.IncludeXmlComments(Assembly.GetExecutingAssembly());
+});
 
 var app = builder.Build();
 
-// Aplicar migraciones pendientes si existen
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<PersonaDbContext>();
+await app.InitializeDatabaseAsync();
 
-    if (dbContext.Database.GetPendingMigrations().Any())
-    {
-        dbContext.Database.Migrate();
-    }
-}
+app.UseExceptionHandler("/Home/Error");
 
-// Configuración de middleware para el manejo de errores
-if (!app.Environment.IsDevelopment())
+// La API ya responde sus errores en JSON; solo las páginas web necesitan una vista para el 404.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api"),
+    web => web.UseStatusCodePagesWithReExecute("/Home/Error", "?codigo={0}"));
+
+if (app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
-}
-else
-{
-    // Usar Swagger en entorno de desarrollo
     app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Person API v1");
-    });
+    app.UseSwaggerUI();
 }
 
-// Redireccionar HTTP a HTTPS
-app.UseHttpsRedirection();
-
-// Servir archivos estáticos
 app.UseStaticFiles();
-
-// Configurar enrutamiento
 app.UseRouting();
 
-// Configurar autorización
-app.UseAuthorization();
-
-// Mapear rutas de controladores
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapHealthChecks("/health");
+app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

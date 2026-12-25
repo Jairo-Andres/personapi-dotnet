@@ -1,0 +1,59 @@
+using Microsoft.EntityFrameworkCore;
+using personapi_dotnet.Contracts;
+using personapi_dotnet.Data;
+using personapi_dotnet.Models.Entities;
+
+namespace personapi_dotnet.Services;
+
+public class PersonaService(PersonaDbContext db)
+{
+    public async Task<IReadOnlyList<PersonaDto>> ListAsync(CancellationToken ct) =>
+        (await db.Personas.AsNoTracking().OrderBy(p => p.Cc).ToListAsync(ct)).ConvertAll(PersonaDto.From);
+
+    public async Task<PersonaDto?> GetAsync(long cc, CancellationToken ct) =>
+        await db.Personas.FindAsync([cc], ct) is { } persona ? PersonaDto.From(persona) : null;
+
+    public async Task<OperationResult> CreateAsync(PersonaDto dto, CancellationToken ct)
+    {
+        if (await db.Personas.AnyAsync(p => p.Cc == dto.Cc, ct))
+        {
+            return OperationResult.Conflict(nameof(dto.Cc), "Ya hay una persona registrada con esa cédula.");
+        }
+
+        var persona = new Persona { Cc = dto.Cc };
+        dto.CopyTo(persona);
+        db.Personas.Add(persona);
+        await db.SaveChangesAsync(ct);
+        return OperationResult.Ok;
+    }
+
+    public async Task<OperationResult> UpdateAsync(PersonaDto dto, CancellationToken ct)
+    {
+        if (await db.Personas.FindAsync([dto.Cc], ct) is not { } persona)
+        {
+            return OperationResult.NotFound;
+        }
+
+        dto.CopyTo(persona);
+        await db.SaveChangesAsync(ct);
+        return OperationResult.Ok;
+    }
+
+    /// <summary>No borra en cascada: perder teléfonos y estudios sin avisar sería peor que pedir un paso más.</summary>
+    public async Task<OperationResult> DeleteAsync(long cc, CancellationToken ct)
+    {
+        if (await db.Personas.FindAsync([cc], ct) is not { } persona)
+        {
+            return OperationResult.NotFound;
+        }
+
+        if (await db.Telefonos.AnyAsync(t => t.Duenio == cc, ct) || await db.Estudios.AnyAsync(e => e.CcPer == cc, ct))
+        {
+            return OperationResult.Conflict("", "La persona tiene teléfonos o estudios registrados. Elimínalos primero.");
+        }
+
+        db.Personas.Remove(persona);
+        await db.SaveChangesAsync(ct);
+        return OperationResult.Ok;
+    }
+}

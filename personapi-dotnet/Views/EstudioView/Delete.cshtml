@@ -1,4 +1,4 @@
-﻿@model personapi_dotnet.Models.Entities.Estudio
+@model EstudioDto
 
 <h2>Eliminar Estudio</h2>
 
@@ -21,6 +21,7 @@
     </dl>
 </div>
 <form asp-action="Delete" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
     <input type="hidden" asp-for="IdProf" />
     <input type="hidden" asp-for="CcPer" />
     <button type="submit" class="btn btn-danger">Eliminar</button>
