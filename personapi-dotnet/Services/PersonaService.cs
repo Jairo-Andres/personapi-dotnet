@@ -13,8 +13,7 @@ public class PersonaService(PersonaDbContext db)
         if (query.LikePattern() is { } like)
         {
             rows = rows.Where(p => EF.Functions.Like(p.Cc.ToString(), like, Paging.Escape)
-                || EF.Functions.Like(p.Nombre, like, Paging.Escape)
-                || EF.Functions.Like(p.Apellido, like, Paging.Escape));
+                || EF.Functions.Like(p.Nombre + " " + p.Apellido, like, Paging.Escape));
         }
 
         return rows.OrderBy(p => p.Cc).ToPageAsync(query, PersonaDto.From, ct);
@@ -22,6 +21,22 @@ public class PersonaService(PersonaDbContext db)
 
     public async Task<PersonaDto?> GetAsync(long cc, CancellationToken ct) =>
         await db.Personas.FindAsync([cc], ct) is { } persona ? PersonaDto.From(persona) : null;
+
+    /// <summary>La persona con sus teléfonos y estudios.</summary>
+    public async Task<PersonaFicha?> GetFichaAsync(long cc, CancellationToken ct)
+    {
+        var persona = await db.Personas.AsNoTracking()
+            .Include(p => p.Telefonos)
+            .Include(p => p.Estudios).ThenInclude(e => e.IdProfNavigation)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(p => p.Cc == cc, ct);
+        return persona is null
+            ? null
+            : new PersonaFicha(
+                PersonaDto.From(persona),
+                [.. persona.Telefonos.OrderBy(t => t.Num).Select(TelefonoDto.From)],
+                [.. persona.Estudios.OrderBy(e => e.Fecha).Select(EstudioDto.From)]);
+    }
 
     public async Task<OperationResult> CreateAsync(PersonaDto dto, CancellationToken ct)
     {

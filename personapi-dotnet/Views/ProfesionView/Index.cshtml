@@ -1,38 +1,47 @@
 @model PagedResult<ProfesionDto>
-
-<h2>Lista de Profesiones</h2>
-
-@if (User.IsInRole(Roles.Editor))
-{
-    <a asp-action="Create" class="btn btn-primary my-3">Agregar Nueva Profesión</a>
+@{
+    ViewData["Title"] = "Profesiones";
+    ViewData["Pista"] = "Nombre o descripción";
+    var editor = User.IsInRole(Roles.Editor);
 }
+<div class="cabecera">
+    <h1>Profesiones</h1>
+    @if (editor)
+    {
+        <a class="boton" asp-action="Create">Agregar profesión</a>
+    }
+</div>
 <partial name="_Buscador" />
-<table class="table table-striped table-hover">
-    <thead class="thead-dark">
-        <tr>
-            <th>Id</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var profesion in Model.Items)
-        {
+@if (Model.Items.Count > 0)
+{
+    <table class="lista">
+        <thead>
             <tr>
-                <td>@profesion.Id</td>
-                <td>@profesion.Nom</td>
-                <td>@profesion.Des</td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@profesion.Id" class="btn btn-info btn-sm">Detalles</a>
-                    @if (User.IsInRole(Roles.Editor))
-                    {
-                        <a asp-action="Edit" asp-route-id="@profesion.Id" class="btn btn-warning btn-sm">Editar</a>
-                        <a asp-action="Delete" asp-route-id="@profesion.Id" class="btn btn-danger btn-sm">Eliminar</a>
-                    }
-                </td>
+                <th scope="col">Nombre</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Id</th>
+                <th scope="col">Acciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var profesion in Model.Items)
+            {
+                var nombre = profesion.Nom;
+                <tr>
+                    <td data-campo="Nombre"><strong>@nombre</strong></td>
+                    <td data-campo="Descripción">@(profesion.Des ?? "Sin descripción")</td>
+                    <td data-campo="Id">@profesion.Id</td>
+                    <td class="acciones">
+                        <a asp-action="Details" asp-route-id="@profesion.Id" aria-label="Detalles de @nombre">Detalles</a>
+                        @if (editor)
+                        {
+                            <a asp-action="Edit" asp-route-id="@profesion.Id" aria-label="Editar @nombre">Editar</a>
+                            <a class="peligro" asp-action="Delete" asp-route-id="@profesion.Id" aria-label="Eliminar @nombre">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 <partial name="_Paginas" />

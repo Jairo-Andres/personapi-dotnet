@@ -1,45 +1,21 @@
+@inject IConfiguration Configuracion
 @{
-    ViewData["Title"] = "Inicio";
+    ViewData["Title"] = "Registro de personas";
+    ViewData["Ancho"] = true;
 }
-
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Entidades</h2>
-    <div class="row">
-        <div class="col-md-6 col-lg-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <h5 class="card-title">Personas</h5>
-                    <p class="card-text">Gestiona las personas registradas en el sistema.</p>
-                    <a href="/PersonaView/Index" class="btn btn-primary">Ver Personas</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <h5 class="card-title">Profesiones</h5>
-                    <p class="card-text">Gestiona las profesiones asociadas a las personas.</p>
-                    <a href="/ProfesionView/Index" class="btn btn-primary">Ver Profesiones</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <h5 class="card-title">Estudios</h5>
-                    <p class="card-text">Gestiona los estudios relacionados con las profesiones.</p>
-                    <a href="/EstudioView/Index" class="btn btn-primary">Ver Estudios</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-3">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <h5 class="card-title">Teléfonos</h5>
-                    <p class="card-text">Gestiona los teléfonos asociados a las personas.</p>
-                    <a href="/TelefonoView/Index" class="btn btn-primary">Ver Teléfonos</a>
-                </div>
-            </div>
-        </div>
+<div class="portada">
+    <div class="portada-lado">
+        <partial name="_CarnetMuestra" />
+    </div>
+    <div class="portada-texto">
+        <h1>Registro de personas</h1>
+        <p class="entrada">Cada persona con sus teléfonos y estudios, y quién cambió qué. En la web o desde la API.</p>
+        <p class="acciones">
+            <a class="boton" asp-controller="Cuenta" asp-action="Login">Entrar</a>
+            @if (Configuracion.GetValue<bool>("Swagger:Enabled"))
+            {
+                <a class="boton boton-claro" href="~/swagger">Ver la API</a>
+            }
+        </p>
     </div>
 </div>

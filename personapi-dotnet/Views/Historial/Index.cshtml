@@ -1,0 +1,16 @@
+@model PagedResult<CambioDto>
+@{
+    ViewData["Title"] = "Historial";
+    ViewData["Pista"] = "Usuario, acción o registro";
+    ViewData["ConRegistro"] = true;
+}
+<div class="cabecera">
+    <h1>Historial</h1>
+</div>
+<p class="entrada">Quién creó, editó o eliminó cada registro, en hora de Colombia. No se guardan los valores, solo qué campos cambiaron.</p>
+<partial name="_Buscador" />
+@if (Model.Items.Count > 0)
+{
+    <partial name="_Cambios" model="Model.Items" />
+}
+<partial name="_Paginas" />

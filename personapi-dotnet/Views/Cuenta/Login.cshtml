@@ -1,21 +1,32 @@
 @model LoginDto
+@inject AuthOptions Opciones
 @{
     ViewData["Title"] = "Entrar";
+    ViewData["Ancho"] = true;
 }
-
-<h2>Entrar</h2>
-
-<form method="post" class="form-horizontal">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="form-group">
-        <label asp-for="Usuario" class="control-label"></label>
-        <input asp-for="Usuario" class="form-control" autocomplete="username" autofocus />
-        <span asp-validation-for="Usuario" class="text-danger"></span>
+<div class="portada">
+    <div class="portada-lado">
+        <partial name="_CarnetMuestra" />
     </div>
-    <div class="form-group">
-        <label asp-for="Clave" class="control-label"></label>
-        <input asp-for="Clave" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Clave" class="text-danger"></span>
+    <div class="portada-texto">
+        <h1>Entrar</h1>
+        <form method="post" class="formulario">
+            <div asp-validation-summary="ModelOnly" class="aviso aviso-error" role="alert"></div>
+            <div class="campo">
+                <label asp-for="Usuario"></label>
+                <input asp-for="Usuario" autocomplete="username" autocapitalize="none" required autofocus />
+                <span asp-validation-for="Usuario" class="fallo"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Clave"></label>
+                <input asp-for="Clave" autocomplete="current-password" required />
+                <span asp-validation-for="Clave" class="fallo"></span>
+            </div>
+            <button type="submit" class="boton">Entrar</button>
+        </form>
+        @if (Opciones.LoginHint.Length > 0)
+        {
+            <p class="pista">@Opciones.LoginHint</p>
+        }
     </div>
-    <button type="submit" class="btn btn-primary mt-3">Entrar</button>
-</form>
+</div>

@@ -11,6 +11,7 @@ public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : Iden
     public DbSet<Persona> Personas => Set<Persona>();
     public DbSet<Profesion> Profesions => Set<Profesion>();
     public DbSet<Telefono> Telefonos => Set<Telefono>();
+    public DbSet<Cambio> Cambios => Set<Cambio>();
 
     // Los nombres de claves y restricciones son los del esquema original: cambiarlos obligaría a recrearlas.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -26,6 +27,7 @@ public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : Iden
             entity.Property(e => e.Apellido).HasMaxLength(45).HasColumnName("apellido");
             entity.Property(e => e.Genero).HasMaxLength(1).IsUnicode(false).IsFixedLength().HasColumnName("genero");
             entity.Property(e => e.Edad).HasColumnName("edad");
+            entity.Ignore(e => e.NombreCompleto);
         });
 
         modelBuilder.Entity<Profesion>(entity =>
@@ -69,6 +71,20 @@ public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : Iden
                 .HasForeignKey(t => t.Duenio)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_telefono_persona");
+        });
+
+        // Sin claves foráneas: el historial debe seguir ahí cuando el registro ya no exista.
+        modelBuilder.Entity<Cambio>(entity =>
+        {
+            entity.ToTable("cambio");
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Fecha).HasColumnName("fecha");
+            entity.Property(e => e.Usuario).HasMaxLength(256).HasColumnName("usuario");
+            entity.Property(e => e.Accion).HasMaxLength(20).HasColumnName("accion");
+            entity.Property(e => e.Entidad).HasMaxLength(20).HasColumnName("entidad");
+            entity.Property(e => e.Clave).HasMaxLength(50).HasColumnName("clave");
+            entity.Property(e => e.Campos).HasMaxLength(200).HasColumnName("campos");
+            entity.HasIndex(e => new { e.Entidad, e.Clave });
         });
     }
 }

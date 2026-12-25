@@ -46,6 +46,7 @@ public partial class WebTests(AppFixture app) : AppTest(app)
 
     [Theory]
     [InlineData("/")]
+    [InlineData("/Historial")]
     [InlineData("/PersonaView")]
     [InlineData("/PersonaView/Create")]
     [InlineData("/PersonaView/Details/100")]
@@ -58,11 +59,13 @@ public partial class WebTests(AppFixture app) : AppTest(app)
     [InlineData("/ProfesionView/Delete/1")]
     [InlineData("/EstudioView")]
     [InlineData("/EstudioView/Create")]
+    [InlineData("/EstudioView/Create?ccPer=100")]
     [InlineData("/EstudioView/Details?idProf=1&ccPer=100")]
     [InlineData("/EstudioView/Edit?idProf=1&ccPer=100")]
     [InlineData("/EstudioView/Delete?idProf=1&ccPer=100")]
     [InlineData("/TelefonoView")]
     [InlineData("/TelefonoView/Create")]
+    [InlineData("/TelefonoView/Create?duenio=100")]
     [InlineData("/TelefonoView/Details?num=3001234567")]
     [InlineData("/TelefonoView/Edit?num=3001234567")]
     [InlineData("/TelefonoView/Delete?num=3001234567")]
@@ -198,8 +201,56 @@ public partial class WebTests(AppFixture app) : AppTest(app)
         Assert.DoesNotContain("Editar", lista);
         Assert.DoesNotContain("Agregar", lista);
 
+        foreach (var detalles in new[]
+        {
+            "/PersonaView/Details/100", "/ProfesionView/Details/1",
+            "/EstudioView/Details?idProf=1&ccPer=100", "/TelefonoView/Details?num=3001234567",
+        })
+        {
+            var pagina = await HtmlAsync(await Client.GetAsync(detalles));
+            Assert.Contains("Volver a la lista", pagina);
+            Assert.DoesNotContain("Editar", pagina);
+            Assert.DoesNotContain("Eliminar", pagina);
+            Assert.DoesNotContain("Agregar", pagina);
+        }
+
         var edicion = await Client.GetAsync("/PersonaView/Edit/100");
         Assert.StartsWith("/Cuenta/Denegado", edicion.Headers.Location!.PathAndQuery);
+    }
+
+    [Theory]
+    [InlineData("/EstudioView")]
+    [InlineData("/EstudioView/Details?idProf=1&ccPer=100")]
+    [InlineData("/TelefonoView")]
+    [InlineData("/TelefonoView/Details?num=3001234567")]
+    public async Task Las_paginas_muestran_nombres_y_enlazan_a_la_persona(string url)
+    {
+        await CrearDatosAsync();
+
+        Assert.Contains("<a href=\"/PersonaView/Details/100\">Ana Rojas</a>", await HtmlAsync(await Client.GetAsync(url)));
+    }
+
+    [Fact]
+    public async Task La_ficha_de_una_persona_reune_sus_datos_y_sus_cambios()
+    {
+        await CrearDatosAsync();
+        await Client.CrearAsync("Persona", Datos.Persona(1020304050));
+
+        var ficha = await HtmlAsync(await Client.GetAsync("/PersonaView/Details/100"));
+        Assert.Contains("3001234567", ficha);
+        Assert.Contains("Medicina", ficha);
+        Assert.Contains("30/06/2024", ficha);
+        Assert.Contains($"por {AppFixture.Editor}", ficha);
+        Assert.Contains("C.C. 1.020.304.050", await HtmlAsync(await Client.GetAsync("/PersonaView/Details/1020304050")));
+    }
+
+    [Fact]
+    public async Task El_inicio_resume_los_registros_solo_con_sesion()
+    {
+        await CrearDatosAsync();
+
+        Assert.Contains("Actividad reciente", await HtmlAsync(await Client.GetAsync("/")));
+        Assert.DoesNotContain("Actividad reciente", await HtmlAsync(await App.CreateAnonymousClient().GetAsync("/")));
     }
 
     [Fact]

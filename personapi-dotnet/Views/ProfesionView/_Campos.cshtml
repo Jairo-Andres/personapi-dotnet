@@ -1,0 +1,24 @@
+@model ProfesionDto
+@if (ViewData["Nuevo"] is true)
+{
+    <div class="campo">
+        <label asp-for="Id"></label>
+        <input asp-for="Id" min="1" required />
+        <span asp-validation-for="Id" class="fallo"></span>
+    </div>
+}
+else
+{
+    <input type="hidden" asp-for="Id" />
+    <p class="fijo"><span>Id</span> <strong>@Model.Id</strong></p>
+}
+<div class="campo">
+    <label asp-for="Nom"></label>
+    <input asp-for="Nom" required />
+    <span asp-validation-for="Nom" class="fallo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Des"></label>
+    <textarea asp-for="Des" rows="4"></textarea>
+    <span asp-validation-for="Des" class="fallo"></span>
+</div>

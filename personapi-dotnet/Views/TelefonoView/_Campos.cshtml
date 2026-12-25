@@ -1,0 +1,25 @@
+@model TelefonoDto
+@if (ViewData["Nuevo"] is true)
+{
+    <div class="campo">
+        <label asp-for="Num"></label>
+        <input asp-for="Num" type="tel" required />
+        <span asp-validation-for="Num" class="fallo"></span>
+    </div>
+}
+else
+{
+    <input type="hidden" asp-for="Num" />
+    <p class="fijo"><span>Número</span> <strong>@Model.Num</strong></p>
+}
+<div class="campo">
+    <label asp-for="Oper"></label>
+    <input asp-for="Oper" required />
+    <span asp-validation-for="Oper" class="fallo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Duenio"></label>
+    <input asp-for="Duenio" type="number" min="1" max="9999999999" list="personas" required />
+    <partial name="_OpcionesPersona" />
+    <span asp-validation-for="Duenio" class="fallo"></span>
+</div>

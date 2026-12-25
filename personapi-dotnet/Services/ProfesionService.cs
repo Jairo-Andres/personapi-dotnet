@@ -22,6 +22,10 @@ public class ProfesionService(PersonaDbContext db)
     public async Task<ProfesionDto?> GetAsync(int id, CancellationToken ct) =>
         await db.Profesions.FindAsync([id], ct) is { } profesion ? ProfesionDto.From(profesion) : null;
 
+    /// <summary>Todas, para elegir una en un formulario.</summary>
+    public async Task<IReadOnlyList<ProfesionDto>> AllAsync(CancellationToken ct) =>
+        (await db.Profesions.AsNoTracking().OrderBy(p => p.Nom).ToListAsync(ct)).ConvertAll(ProfesionDto.From);
+
     public async Task<OperationResult> CreateAsync(ProfesionDto dto, CancellationToken ct)
     {
         if (await db.Profesions.AnyAsync(p => p.Id == dto.Id, ct))
@@ -48,7 +52,7 @@ public class ProfesionService(PersonaDbContext db)
         return OperationResult.Ok;
     }
 
-    /// <summary>Los estudios asociados se borran con ella: lo hace la base de datos (ON DELETE CASCADE).</summary>
+    /// <summary>Los estudios asociados se borran con ella (ON DELETE CASCADE).</summary>
     public async Task<OperationResult> DeleteAsync(int id, CancellationToken ct)
     {
         if (await db.Profesions.FindAsync([id], ct) is not { } profesion)
@@ -56,6 +60,8 @@ public class ProfesionService(PersonaDbContext db)
             return OperationResult.NotFound;
         }
 
+        // La base los borraría igual; se cargan para que cada uno quede en el historial.
+        await db.Estudios.Where(e => e.IdProf == id).LoadAsync(ct);
         db.Profesions.Remove(profesion);
         await db.SaveChangesAsync(ct);
         return OperationResult.Ok;

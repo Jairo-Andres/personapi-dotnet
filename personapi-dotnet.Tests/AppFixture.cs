@@ -78,6 +78,7 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public Task ClearAsync() => WithDbAsync(async db =>
     {
+        await db.Cambios.ExecuteDeleteAsync();
         await db.Telefonos.ExecuteDeleteAsync();
         await db.Estudios.ExecuteDeleteAsync();
         await db.Personas.ExecuteDeleteAsync();

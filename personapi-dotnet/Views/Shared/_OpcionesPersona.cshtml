@@ -1,0 +1,9 @@
+@inject PersonaService Personas
+@* Sugerencias: con más de cien personas se puede escribir igualmente cualquier cédula. *@
+<datalist id="personas">
+    @foreach (var persona in (await Personas.ListAsync(new ListQuery { Tamano = 100 }, Context.RequestAborted)).Items)
+    {
+        <option value="@persona.Cc">@persona.Nombre @persona.Apellido</option>
+    }
+</datalist>
+<small>Escribe la cédula o elige una de la lista.</small>

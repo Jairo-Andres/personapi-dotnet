@@ -8,7 +8,7 @@ public class EstudioDto
 {
     /// <summary>Id de una profesión existente.</summary>
     /// <example>1</example>
-    [Display(Name = "Id de la profesión")]
+    [Display(Name = "Profesión")]
     [Range(1, int.MaxValue, ErrorMessage = "El id de la profesión debe ser un número positivo.")]
     public int IdProf { get; set; }
 
@@ -27,8 +27,21 @@ public class EstudioDto
     [StringLength(50, ErrorMessage = "La universidad admite hasta {1} caracteres.")]
     public string? Univer { get; set; }
 
-    internal static EstudioDto From(Estudio e) =>
-        new() { IdProf = e.IdProf, CcPer = e.CcPer, Fecha = e.Fecha, Univer = e.Univer };
+    /// <summary>Nombre de la profesión. Solo aparece al consultar.</summary>
+    public string? Profesion { get; internal init; }
+
+    /// <summary>Nombre de la persona. Solo aparece al consultar.</summary>
+    public string? Persona { get; internal init; }
+
+    internal static EstudioDto From(Estudio e) => new()
+    {
+        IdProf = e.IdProf,
+        CcPer = e.CcPer,
+        Fecha = e.Fecha,
+        Univer = e.Univer,
+        Profesion = e.IdProfNavigation?.Nom,
+        Persona = e.CcPerNavigation?.NombreCompleto,
+    };
 
     internal void CopyTo(Estudio e) => (e.Fecha, e.Univer) = (Fecha, Univer);
 }

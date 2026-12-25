@@ -1,38 +1,47 @@
 @model PagedResult<TelefonoDto>
-
-<h2>Lista de Teléfonos</h2>
-
-@if (User.IsInRole(Roles.Editor))
-{
-    <a asp-action="Create" class="btn btn-primary my-3">Agregar Nuevo Teléfono</a>
+@{
+    ViewData["Title"] = "Teléfonos";
+    ViewData["Pista"] = "Número, operador o dueño";
+    var editor = User.IsInRole(Roles.Editor);
 }
+<div class="cabecera">
+    <h1>Teléfonos</h1>
+    @if (editor)
+    {
+        <a class="boton" asp-action="Create">Agregar teléfono</a>
+    }
+</div>
 <partial name="_Buscador" />
-<table class="table table-striped table-hover">
-    <thead class="thead-dark">
-        <tr>
-            <th>Número</th>
-            <th>Operador</th>
-            <th>Dueño (CC)</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var telefono in Model.Items)
-        {
+@if (Model.Items.Count > 0)
+{
+    <table class="lista">
+        <thead>
             <tr>
-                <td>@telefono.Num</td>
-                <td>@telefono.Oper</td>
-                <td>@telefono.Duenio</td>
-                <td>
-                    <a asp-action="Details" asp-route-num="@telefono.Num" class="btn btn-info btn-sm">Detalles</a>
-                    @if (User.IsInRole(Roles.Editor))
-                    {
-                        <a asp-action="Edit" asp-route-num="@telefono.Num" class="btn btn-warning btn-sm">Editar</a>
-                        <a asp-action="Delete" asp-route-num="@telefono.Num" class="btn btn-danger btn-sm">Eliminar</a>
-                    }
-                </td>
+                <th scope="col">Número</th>
+                <th scope="col">Operador</th>
+                <th scope="col">Dueño</th>
+                <th scope="col">Acciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var telefono in Model.Items)
+            {
+                var nombre = telefono.Num;
+                <tr>
+                    <td data-campo="Número"><strong>@telefono.Num</strong></td>
+                    <td data-campo="Operador">@telefono.Oper</td>
+                    <td data-campo="Dueño"><a asp-controller="PersonaView" asp-action="Details" asp-route-id="@telefono.Duenio">@telefono.Persona</a></td>
+                    <td class="acciones">
+                        <a asp-action="Details" asp-route-num="@telefono.Num" aria-label="Detalles de @nombre">Detalles</a>
+                        @if (editor)
+                        {
+                            <a asp-action="Edit" asp-route-num="@telefono.Num" aria-label="Editar @nombre">Editar</a>
+                            <a class="peligro" asp-action="Delete" asp-route-num="@telefono.Num" aria-label="Eliminar @nombre">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 <partial name="_Paginas" />

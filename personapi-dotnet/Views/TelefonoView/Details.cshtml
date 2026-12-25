@@ -1,22 +1,19 @@
 @model TelefonoDto
-
-<h2>Detalles del Teléfono</h2>
-
-<div>
-    <h4>Teléfono</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Número</dt>
-        <dd class="col-sm-10">@Model.Num</dd>
-
-        <dt class="col-sm-2">Operador</dt>
-        <dd class="col-sm-10">@Model.Oper</dd>
-
-        <dt class="col-sm-2">Dueño (CC)</dt>
-        <dd class="col-sm-10">@Model.Duenio</dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-num="@Model.Num" class="btn btn-warning">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
-</div>
+@{
+    ViewData["Title"] = Model.Num;
+}
+<h1>@ViewData["Title"]</h1>
+<dl class="datos">
+    <div><dt>Operador</dt><dd>@Model.Oper</dd></div>
+    <div><dt>Dueño</dt><dd><a asp-controller="PersonaView" asp-action="Details" asp-route-id="@Model.Duenio">@Model.Persona</a></dd></div>
+    <div><dt>Cédula del dueño</dt><dd>@Formato.Cedula(Model.Duenio)</dd></div>
+</dl>
+<p class="acciones">
+    @if (User.IsInRole(Roles.Editor))
+    {
+        <a class="boton" asp-action="Edit" asp-route-num="@Model.Num">Editar</a>
+        <a class="boton boton-peligro" asp-action="Delete" asp-route-num="@Model.Num">Eliminar</a>
+    }
+    <a class="boton boton-claro" asp-action="Index">Volver a la lista</a>
+</p>
+<vc:historial entidad="Telefono" clave="@Model.Num"></vc:historial>

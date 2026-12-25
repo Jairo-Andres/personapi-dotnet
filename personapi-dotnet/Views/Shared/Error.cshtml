@@ -4,11 +4,13 @@
     var noEncontrado = Model.Codigo == StatusCodes.Status404NotFound;
     ViewData["Title"] = noEncontrado ? "No encontrado" : "Error";
 }
-
-<h1>@(noEncontrado ? "No encontramos lo que buscas" : "No se pudo completar la operación")</h1>
-<p>@(noEncontrado ? "Puede que se haya eliminado o que el enlace esté mal escrito." : demasiados ? "Demasiados intentos. Espera un minuto y vuelve a probar." : "Vuelve a intentarlo. Si se repite, avisa con este código:")</p>
-@if (!noEncontrado && !demasiados)
-{
-    <p><code>@Model.RequestId</code></p>
-}
-<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+<div class="mensaje">
+    <p class="codigo" aria-hidden="true">@Model.Codigo</p>
+    <h1>@(noEncontrado ? "No encontramos lo que buscas" : "No se pudo completar la operación")</h1>
+    <p>@(noEncontrado ? "Puede que se haya eliminado o que el enlace esté mal escrito." : demasiados ? "Demasiados intentos. Espera un minuto y vuelve a probar." : "Vuelve a intentarlo. Si se repite, avisa con este código:")</p>
+    @if (!noEncontrado && !demasiados)
+    {
+        <p><code>@Model.RequestId</code></p>
+    }
+    <a class="boton" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>

@@ -16,6 +16,9 @@ public class AuthOptions
     /// <summary>Intentos de inicio de sesión por minuto y dirección IP.</summary>
     public int LoginsPerMinute { get; set; } = 10;
 
+    /// <summary>Ayuda que se muestra al entrar, por ejemplo el usuario de una demo pública. Vacía, no aparece.</summary>
+    public string LoginHint { get; set; } = "";
+
     /// <summary>Usuarios que se crean al arrancar si no existen.</summary>
     public List<SeedUser> Users { get; set; } = [];
 

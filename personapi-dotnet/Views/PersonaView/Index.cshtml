@@ -1,41 +1,49 @@
 @model PagedResult<PersonaDto>
-
-<h2 class="my-4">Lista de Personas</h2>
-
-<partial name="_Buscador" />
-<table class="table table-striped table-hover">
-    <thead class="thead-dark">
-        <tr>
-            <th scope="col">CC</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Apellido</th>
-            <th scope="col">Edad</th>
-            <th scope="col">Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var persona in Model.Items)
-        {
-            <tr>
-                <td>@persona.Cc</td>
-                <td>@persona.Nombre</td>
-                <td>@persona.Apellido</td>
-                <td>@persona.Edad</td>
-                <td>
-                    <a class="btn btn-info btn-sm me-2" href="/PersonaView/Details/@persona.Cc">Detalles</a>
-                    @if (User.IsInRole(Roles.Editor))
-                    {
-                        <a class="btn btn-warning btn-sm me-2" href="/PersonaView/Edit/@persona.Cc">Editar</a>
-                        <a class="btn btn-danger btn-sm" href="/PersonaView/Delete/@persona.Cc">Eliminar</a>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-<partial name="_Paginas" />
-
-@if (User.IsInRole(Roles.Editor))
-{
-    <a class="btn btn-primary my-3" href="/PersonaView/Create">Agregar Nueva Persona</a>
+@{
+    ViewData["Title"] = "Personas";
+    ViewData["Pista"] = "Nombre o cédula";
+    var editor = User.IsInRole(Roles.Editor);
 }
+<div class="cabecera">
+    <h1>Personas</h1>
+    @if (editor)
+    {
+        <a class="boton" asp-action="Create">Agregar persona</a>
+    }
+</div>
+<partial name="_Buscador" />
+@if (Model.Items.Count > 0)
+{
+    <table class="lista">
+        <thead>
+            <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Cédula</th>
+                <th scope="col">Género</th>
+                <th scope="col">Edad</th>
+                <th scope="col">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var persona in Model.Items)
+            {
+                var nombre = $"{persona.Nombre} {persona.Apellido}";
+                <tr>
+                    <td data-campo="Nombre"><strong>@nombre</strong></td>
+                    <td data-campo="Cédula">@Formato.Cedula(persona.Cc)</td>
+                    <td data-campo="Género">@Formato.Genero(persona.Genero)</td>
+                    <td data-campo="Edad">@(persona.Edad?.ToString() ?? "Sin dato")</td>
+                    <td class="acciones">
+                        <a asp-action="Details" asp-route-id="@persona.Cc" aria-label="Detalles de @nombre">Detalles</a>
+                        @if (editor)
+                        {
+                            <a asp-action="Edit" asp-route-id="@persona.Cc" aria-label="Editar @nombre">Editar</a>
+                            <a class="peligro" asp-action="Delete" asp-route-id="@persona.Cc" aria-label="Eliminar @nombre">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<partial name="_Paginas" />

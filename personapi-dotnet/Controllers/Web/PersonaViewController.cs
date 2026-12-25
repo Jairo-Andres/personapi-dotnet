@@ -12,7 +12,7 @@ public class PersonaViewController(PersonaService service) : WebControllerBase
         View(await service.ListAsync(ModelState.IsValid ? query : new ListQuery(), ct));
 
     public async Task<IActionResult> Details(long id, CancellationToken ct) =>
-        ViewOrNotFound(await service.GetAsync(id, ct));
+        ViewOrNotFound(await service.GetFichaAsync(id, ct));
 
     [HttpGet]
     [Authorize(Roles = Roles.Editor)]

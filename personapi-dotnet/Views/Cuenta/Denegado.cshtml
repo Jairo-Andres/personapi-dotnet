@@ -1,7 +1,9 @@
 @{
     ViewData["Title"] = "Sin permiso";
 }
-
-<h1>No tienes permiso</h1>
-<p>Tu usuario puede consultar los datos, pero no cambiarlos.</p>
-<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+<div class="mensaje">
+    <p class="codigo" aria-hidden="true">403</p>
+    <h1>No tienes permiso</h1>
+    <p>Tu usuario puede consultar los datos, pero no cambiarlos.</p>
+    <a class="boton" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>

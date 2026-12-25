@@ -1,0 +1,38 @@
+@model PersonaDto
+@if (ViewData["Nuevo"] is true)
+{
+    <div class="campo">
+        <label asp-for="Cc"></label>
+        <input asp-for="Cc" min="1" max="9999999999" required />
+        <span asp-validation-for="Cc" class="fallo"></span>
+    </div>
+}
+else
+{
+    <input type="hidden" asp-for="Cc" />
+    <p class="fijo"><span>Cédula</span> <strong>@Formato.Cedula(Model.Cc)</strong></p>
+}
+<div class="campo">
+    <label asp-for="Nombre"></label>
+    <input asp-for="Nombre" required />
+    <span asp-validation-for="Nombre" class="fallo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Apellido"></label>
+    <input asp-for="Apellido" required />
+    <span asp-validation-for="Apellido" class="fallo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Genero"></label>
+    <select asp-for="Genero" required>
+        <option value="">Elige una opción</option>
+        <option value="F">Femenino</option>
+        <option value="M">Masculino</option>
+    </select>
+    <span asp-validation-for="Genero" class="fallo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Edad"></label>
+    <input asp-for="Edad" min="0" max="130" />
+    <span asp-validation-for="Edad" class="fallo"></span>
+</div>
