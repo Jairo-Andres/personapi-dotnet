@@ -301,7 +301,7 @@
 }
 .linea p,
 .telefonos p,
-.profesiones div {
+.fichas div {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
@@ -314,7 +314,7 @@
 }
 .linea span,
 .telefonos span,
-.profesiones p {
+.fichas p {
     color: var(--tenue);
 }
 .telefonos li {
@@ -331,13 +331,13 @@
     margin-right: 0.75rem;
 }
 
-/* Profesiones */
-.profesiones {
+/* Tarjetas de profesiones, teléfonos y usuarios */
+.fichas {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
     gap: 1rem;
 }
-.profesiones li {
+.fichas li {
     display: flex;
     align-items: center;
     min-height: 6.5rem;
@@ -345,7 +345,7 @@
     border-radius: 14px;
     background: var(--papel);
 }
-.profesiones app-roseta {
+.fichas app-roseta {
     flex: none;
     width: 4.25rem;
     height: 4.25rem;

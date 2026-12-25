@@ -1,13 +1,21 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, type HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Validators } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, throwError } from 'rxjs';
 import { type Campo, Dialogos, type Valores } from '../piezas/dialogos';
 import { Avisos } from './avisos';
-import { leerFallo } from './errores';
-import type { Estudio, Pagina, Persona, Profesion, Telefono } from './modelos';
+import { ErrorDeCampo, leerFallo } from './errores';
+import type { Estudio, Pagina, Persona, Profesion, Telefono, Usuario } from './modelos';
 
 const cedula = Validators.pattern(/^[1-9]\d{0,9}$/);
+const CLAVE_NUEVA = {
+    tipo: 'clave',
+    autocompletar: 'new-password',
+    valor: '',
+    ayuda: 'Al menos 10 caracteres, con mayúscula, minúscula, número y símbolo.',
+    reglas: [Validators.required, Validators.minLength(10)],
+    error: 'Necesita al menos 10 caracteres.',
+} satisfies Partial<Campo>;
 
 /**
  * Crear, editar y eliminar. Las reglas repiten las del servidor solo para avisar antes de enviar:
@@ -20,40 +28,47 @@ export class Registro {
     private readonly avisos = inject(Avisos);
 
     persona(actual?: Persona): Promise<boolean> {
-        return this.formulario('/api/Persona', actual && `${actual.cc}`, 'persona', 'Persona guardada.', [
-            {
-                clave: 'cc',
-                etiqueta: 'Cédula',
-                tipo: 'numero',
-                fijo: !!actual,
-                ayuda: actual ? 'La cédula no se puede cambiar.' : 'Hasta 10 dígitos, sin puntos.',
-                valor: actual?.cc ?? null,
-                reglas: [Validators.required, cedula],
-                error: 'Escribe la cédula solo con números, hasta 10 dígitos.',
-            },
-            this.texto('nombre', 'Nombre', actual?.nombre, 45),
-            this.texto('apellido', 'Apellido', actual?.apellido, 45),
-            {
-                clave: 'genero',
-                etiqueta: 'Género',
-                tipo: 'opciones',
-                opciones: [
-                    { valor: 'F', texto: 'Femenino' },
-                    { valor: 'M', texto: 'Masculino' },
-                ],
-                valor: actual?.genero ?? null,
-                reglas: [Validators.required],
-                error: 'Elige una opción.',
-            },
-            {
-                clave: 'edad',
-                etiqueta: 'Edad (opcional)',
-                tipo: 'numero',
-                valor: actual?.edad ?? null,
-                reglas: [Validators.pattern(/^\d+$/), Validators.max(130)],
-                error: 'La edad debe estar entre 0 y 130.',
-            },
-        ]);
+        return this.formulario(
+            '/api/Persona',
+            actual && `${actual.cc}`,
+            'persona',
+            'Persona guardada.',
+            [
+                {
+                    clave: 'cc',
+                    etiqueta: 'Cédula',
+                    tipo: 'numero',
+                    fijo: !!actual,
+                    ayuda: actual ? 'La cédula no se puede cambiar.' : 'Hasta 10 dígitos, sin puntos.',
+                    valor: actual?.cc ?? null,
+                    reglas: [Validators.required, cedula],
+                    error: 'Escribe la cédula solo con números, hasta 10 dígitos.',
+                },
+                this.texto('nombre', 'Nombre', actual?.nombre, 45),
+                this.texto('apellido', 'Apellido', actual?.apellido, 45),
+                {
+                    clave: 'genero',
+                    etiqueta: 'Género',
+                    tipo: 'opciones',
+                    opciones: [
+                        { valor: 'F', texto: 'Femenino' },
+                        { valor: 'M', texto: 'Masculino' },
+                    ],
+                    valor: actual?.genero ?? null,
+                    reglas: [Validators.required],
+                    error: 'Elige una opción.',
+                },
+                {
+                    clave: 'edad',
+                    etiqueta: 'Edad (opcional)',
+                    tipo: 'numero',
+                    valor: actual?.edad ?? null,
+                    reglas: [Validators.pattern(/^\d+$/), Validators.max(130)],
+                    error: 'La edad debe estar entre 0 y 130.',
+                },
+            ],
+            { version: actual?.version ?? null },
+        );
     }
 
     telefono(duenio: number, actual?: Telefono): Promise<boolean> {
@@ -76,7 +91,7 @@ export class Registro {
                 },
                 this.texto('oper', 'Operador', actual?.oper, 45),
             ],
-            { duenio },
+            { duenio, version: actual?.version ?? null },
         );
     }
 
@@ -117,7 +132,7 @@ export class Registro {
                     valor: actual?.fecha ?? null,
                 },
             ],
-            { ccPer },
+            { ccPer, version: actual?.version ?? null },
         );
     }
 
@@ -141,7 +156,85 @@ export class Registro {
                 this.texto('nom', 'Nombre', actual?.nom, 90),
                 { clave: 'des', etiqueta: 'Descripción (opcional)', tipo: 'largo', valor: actual?.des ?? '' },
             ],
+            { version: actual?.version ?? null },
         );
+    }
+
+    usuario(actual?: Usuario): Promise<boolean> {
+        return this.formulario(
+            '/api/Usuario',
+            actual && encodeURIComponent(actual.nombre),
+            'usuario',
+            actual ? 'Usuario actualizado. Tendrá que volver a entrar.' : 'Usuario creado.',
+            [
+                {
+                    clave: 'nombre',
+                    etiqueta: 'Usuario',
+                    fijo: !!actual,
+                    ayuda: actual
+                        ? 'El usuario no se puede cambiar.'
+                        : 'Letras sin tilde, números y - . _ @ +',
+                    valor: actual?.nombre ?? '',
+                    reglas: [Validators.required, Validators.pattern(/^[\w.@+-]{1,50}$/)],
+                    error: 'Usa letras sin tilde, números y - . _ @ +, sin espacios.',
+                },
+                {
+                    clave: 'rol',
+                    etiqueta: 'Rol',
+                    tipo: 'opciones',
+                    opciones: [
+                        { valor: 'Lector', texto: 'Lector: solo consulta' },
+                        { valor: 'Editor', texto: 'Editor: también agrega, edita y elimina' },
+                        { valor: 'Administrador', texto: 'Administrador: también gestiona usuarios' },
+                    ],
+                    valor: actual?.rol ?? 'Lector',
+                    reglas: [Validators.required],
+                },
+                {
+                    ...CLAVE_NUEVA,
+                    clave: 'clave',
+                    etiqueta: actual ? 'Contraseña nueva (opcional)' : 'Contraseña',
+                    ayuda: actual ? 'Déjala vacía para conservar la actual.' : CLAVE_NUEVA.ayuda,
+                    reglas: actual ? [Validators.minLength(10)] : CLAVE_NUEVA.reglas,
+                },
+            ],
+        );
+    }
+
+    async clavePropia(): Promise<void> {
+        const hecho = await this.dialogos.abrir({
+            tipo: 'formulario',
+            titulo: 'Cambiar contraseña',
+            accion: 'Cambiar',
+            campos: [
+                {
+                    clave: 'actual',
+                    etiqueta: 'Contraseña actual',
+                    tipo: 'clave',
+                    autocompletar: 'current-password',
+                    valor: '',
+                    reglas: [Validators.required],
+                    error: 'Escribe tu contraseña actual.',
+                },
+                { ...CLAVE_NUEVA, clave: 'nueva', etiqueta: 'Contraseña nueva' },
+                {
+                    clave: 'repetida',
+                    etiqueta: 'Repite la contraseña nueva',
+                    tipo: 'clave',
+                    autocompletar: 'new-password',
+                    valor: '',
+                    reglas: [Validators.required],
+                    error: 'Repite la contraseña nueva.',
+                },
+            ],
+            guardar: ({ actual, nueva, repetida }) =>
+                nueva === repetida
+                    ? this.http.put('/api/Clave', { actual, nueva })
+                    : throwError(() => new ErrorDeCampo('repetida', 'No coincide con la contraseña nueva.')),
+        });
+        if (hecho) {
+            this.avisos.mostrar('Contraseña cambiada. Tus otras sesiones se cerrarán.');
+        }
     }
 
     async eliminar(ruta: string, titulo: string, texto: string): Promise<boolean> {
@@ -172,6 +265,7 @@ export class Registro {
         return todas.sort((a, b) => a.nom.localeCompare(b.nom, 'es'));
     }
 
+    /** Devuelve si hay que volver a cargar los datos: porque se guardaron o porque ya no eran los actuales. */
     private async formulario(
         recurso: string,
         clave: string | undefined,
@@ -180,6 +274,7 @@ export class Registro {
         campos: Campo[],
         fijos: Valores = {},
     ): Promise<boolean> {
+        let desactualizado = false;
         const guardado = await this.dialogos.abrir({
             tipo: 'formulario',
             titulo: `${clave ? 'Editar' : 'Agregar'} ${nombre}`,
@@ -187,13 +282,20 @@ export class Registro {
             campos,
             guardar: (valores) => {
                 const datos = { ...valores, ...fijos };
-                return clave ? this.http.put(`${recurso}/${clave}`, datos) : this.http.post(recurso, datos);
+                return clave
+                    ? this.http.put(`${recurso}/${clave}`, datos).pipe(
+                          catchError((error: HttpErrorResponse) => {
+                              desactualizado ||= error.status === 409 || error.status === 404;
+                              return throwError(() => error);
+                          }),
+                      )
+                    : this.http.post(recurso, datos);
             },
         });
         if (guardado) {
             this.avisos.mostrar(hecho);
         }
-        return guardado;
+        return guardado || desactualizado;
     }
 
     private texto(

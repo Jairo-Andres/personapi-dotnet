@@ -10,9 +10,11 @@ export interface Opcion {
 export interface Campo {
     clave: string;
     etiqueta: string;
-    tipo?: 'texto' | 'numero' | 'fecha' | 'largo' | 'opciones';
+    tipo?: 'texto' | 'numero' | 'fecha' | 'largo' | 'opciones' | 'clave';
     opciones?: Opcion[];
     ayuda?: string;
+    /** Para que el gestor de contraseñas sepa cuál es cada una. */
+    autocompletar?: 'current-password' | 'new-password';
     /** La clave de un registro no se puede cambiar una vez creado. */
     fijo?: boolean;
     valor: string | number | null;

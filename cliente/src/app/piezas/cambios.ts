@@ -17,6 +17,8 @@ const CAMPOS: Record<string, string> = {
     Univer: 'universidad',
     Oper: 'operador',
     Duenio: 'dueño',
+    Rol: 'rol',
+    Contraseña: 'contraseña',
 };
 
 export function describir(cambio: Cambio): string {
@@ -25,6 +27,8 @@ export function describir(cambio: Cambio): string {
             return `a la persona ${numero(Number(cambio.clave))}`;
         case 'Estudio':
             return `un estudio de ${numero(Number(cambio.clave.split('/')[1]))}`;
+        case 'Usuario':
+            return `la cuenta ${cambio.clave}`;
         case 'Profesion':
             return `la profesión ${cambio.clave}`;
         default:

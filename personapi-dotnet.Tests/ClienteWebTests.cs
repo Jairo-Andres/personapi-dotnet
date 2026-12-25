@@ -28,6 +28,11 @@ public sealed class ClienteWebTests(AppFixture app) : AppTest(app)
             Assert.Contains("immutable", (await client.GetAsync("/app/main-ABC123.js")).Headers.CacheControl!.ToString());
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/app/main-ANTERIOR.js")).StatusCode);
             Assert.Contains("href=\"/app/\"", await client.GetStringAsync("/"));
+
+            // Los archivos viajan comprimidos; las páginas no, porque llevan el token CSRF.
+            client.DefaultRequestHeaders.Add("Accept-Encoding", "br");
+            Assert.Equal(["br"], (await client.GetAsync("/app/main-ABC123.js")).Content.Headers.ContentEncoding);
+            Assert.Empty((await client.GetAsync("/Cuenta/Login")).Content.Headers.ContentEncoding);
         }
         finally
         {

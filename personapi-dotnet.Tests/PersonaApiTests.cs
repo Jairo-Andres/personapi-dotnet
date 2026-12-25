@@ -13,7 +13,9 @@ public class PersonaApiTests(AppFixture app) : AppTest(app)
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var persona = await Client.GetFromJsonAsync<PersonaDto>(response.Headers.Location);
-        Assert.Equivalent(Datos.Persona(), persona);
+        var esperada = Datos.Persona();
+        esperada.Version = 0;
+        Assert.Equivalent(esperada, persona);
     }
 
     [Fact]
@@ -92,6 +94,7 @@ public class PersonaApiTests(AppFixture app) : AppTest(app)
         var response = await Client.PutAsJsonAsync("/api/Persona/100", cambio);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        cambio.Version = 1;
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<PersonaDto>("/api/Persona/100"));
     }
 

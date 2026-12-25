@@ -17,10 +17,13 @@ public class EstudioApiTests(AppFixture app) : AppTest(app)
     {
         await CrearPersonaYProfesionAsync();
         await Client.CrearAsync("Estudio", Datos.Estudio());
-        Assert.Equivalent(Datos.Estudio(), await Client.GetFromJsonAsync<EstudioDto>("/api/Estudio/1/100"));
+        var creado = Datos.Estudio();
+        creado.Version = 0;
+        Assert.Equivalent(creado, await Client.GetFromJsonAsync<EstudioDto>("/api/Estudio/1/100"));
 
         var cambio = new EstudioDto { IdProf = 1, CcPer = 100, Univer = "Nacional" };
         Assert.Equal(HttpStatusCode.NoContent, (await Client.PutAsJsonAsync("/api/Estudio/1/100", cambio)).StatusCode);
+        cambio.Version = 1;
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<EstudioDto>("/api/Estudio/1/100"));
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync("/api/Estudio/1/100")).StatusCode);

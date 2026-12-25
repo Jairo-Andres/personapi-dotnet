@@ -32,12 +32,12 @@ public class EstudioService(PersonaDbContext db)
     {
         if (!await db.Profesions.AnyAsync(p => p.Id == dto.IdProf, ct))
         {
-            return OperationResult.InvalidReference(nameof(dto.IdProf), "No existe una profesión con ese id.");
+            return OperationResult.InvalidField(nameof(dto.IdProf), "No existe una profesión con ese id.");
         }
 
         if (!await db.Personas.AnyAsync(p => p.Cc == dto.CcPer, ct))
         {
-            return OperationResult.InvalidReference(nameof(dto.CcPer), "No existe una persona con esa cédula.");
+            return OperationResult.InvalidField(nameof(dto.CcPer), "No existe una persona con esa cédula.");
         }
 
         if (await db.Estudios.AnyAsync(e => e.IdProf == dto.IdProf && e.CcPer == dto.CcPer, ct))
@@ -49,6 +49,7 @@ public class EstudioService(PersonaDbContext db)
         dto.CopyTo(estudio);
         db.Estudios.Add(estudio);
         await db.SaveChangesAsync(ct);
+        dto.Version = estudio.Version;
         return OperationResult.Ok;
     }
 
@@ -59,9 +60,7 @@ public class EstudioService(PersonaDbContext db)
             return OperationResult.NotFound;
         }
 
-        dto.CopyTo(estudio);
-        await db.SaveChangesAsync(ct);
-        return OperationResult.Ok;
+        return await db.UpdateAsync(estudio, dto.Version, () => dto.CopyTo(estudio), ct);
     }
 
     public async Task<OperationResult> DeleteAsync(int idProf, long ccPer, CancellationToken ct)

@@ -20,6 +20,8 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string Editor = "editora";
     public const string Lector = "lectora";
+    public const string Administrador = "administradora";
+    public const string Compartida = "compartida";
     public const string Clave = "Clave-De-Prueba-1";
 
     private readonly Dictionary<string, string> _tokens = [];
@@ -39,6 +41,9 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Auth:LoginsPerMinute", "10000");
         SeedUser(builder, 0, Editor, Roles.Editor);
         SeedUser(builder, 1, Lector, Roles.Lector);
+        SeedUser(builder, 2, Administrador, Roles.Administrador);
+        SeedUser(builder, 3, Compartida, Roles.Lector);
+        builder.UseSetting("Auth:Users:3:Shared", "true");
         builder.UseSetting("ConnectionStrings:DefaultConnection", useSqlServer
             ? new SqlConnectionStringBuilder(_sqlServer) { InitialCatalog = _name }.ConnectionString
             : new SqliteConnectionStringBuilder { DataSource = SqlitePath, Pooling = false }.ConnectionString);
@@ -61,9 +66,7 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         var client = CreateAnonymousClient();
         if (!_tokens.TryGetValue(user, out var token))
         {
-            var response = await client.PostAsJsonAsync("/api/Auth/login", new LoginDto { Usuario = user, Clave = Clave });
-            response.EnsureSuccessStatusCode();
-            token = _tokens[user] = (await response.Content.ReadFromJsonAsync<TokenDto>())!.Token;
+            token = _tokens[user] = await client.PedirTokenAsync(user);
         }
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);

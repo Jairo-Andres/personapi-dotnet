@@ -38,11 +38,13 @@ public class EstudioController(EstudioService service) : ApiControllerBase
 
     /// <summary>Reemplaza los datos de un estudio.</summary>
     /// <response code="400">Datos inválidos, o el identificador no coincide con el de la URL.</response>
+    /// <response code="409">Alguien lo cambió después de la versión enviada.</response>
     [HttpPut("{idProf:int}/{ccPer:long}")]
     [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> Update(int idProf, long ccPer, EstudioDto dto, CancellationToken ct)
     {
         if (idProf != dto.IdProf)

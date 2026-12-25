@@ -59,6 +59,92 @@ test('crea a una persona con estudio y teléfono, y la elimina', async ({ page }
     await expect(page).toHaveURL(/\/app\/personas$/);
 });
 
+test('si otra persona cambió el registro, avisa y no lo pisa', async ({ page, request }) => {
+    const cc = Number(cedulaNueva());
+    const entrada = await request.post('/api/Auth/login', {
+        data: { usuario: 'editor', clave: 'Editor-2026' },
+    });
+    const headers = { Authorization: `Bearer ${(await entrada.json()).token}` };
+    const persona = { cc, nombre: 'Original', apellido: 'Compartida', genero: 'F' };
+    await request.post('/api/Persona', { data: persona, headers });
+
+    await entrar(page);
+    await page.goto(`/app/personas/${cc}`);
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await page.getByRole('dialog').getByLabel('Nombre').fill('Mía');
+    await request.put(`/api/Persona/${cc}`, { data: { ...persona, nombre: 'Ajena' }, headers });
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByRole('alert')).toContainText('Alguien cambió estos datos');
+
+    // Al cerrar se ven los datos actuales, y desde ellos sí se puede guardar.
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.getByRole('heading', { name: 'Ajena Compartida' })).toBeVisible();
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    await page.getByRole('dialog').getByLabel('Nombre').fill('Mía');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByRole('heading', { name: 'Mía Compartida' })).toBeVisible();
+    await request.delete(`/api/Persona/${cc}`, { headers });
+});
+
+test('encuentra un teléfono entre todas las personas y lleva a su dueño', async ({ page }) => {
+    await entrar(page, 'lector', 'Lector-2026');
+    await page.getByRole('link', { name: 'Teléfonos' }).click();
+    const primero = page.getByRole('main').getByRole('listitem').first();
+    const numero = await primero.getByRole('heading').innerText();
+    const duenio = await primero.getByRole('link').innerText();
+    await page.getByRole('searchbox').fill(numero);
+    await expect(page.getByRole('status').filter({ hasText: '1 teléfono' })).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: duenio }).click();
+    await expect(page.getByRole('heading', { level: 1, name: duenio })).toBeVisible();
+    await expect(page.getByText(numero)).toBeVisible();
+});
+
+test('administra cuentas, y cada quien cambia su contraseña', async ({ page }) => {
+    const nombre = `prueba-${cedulaNueva()}`;
+    await entrar(page, 'admin', 'Admin-2026!');
+    await page.getByRole('link', { name: /Mi cuenta/ }).click();
+    await page.getByRole('link', { name: 'Gestionar usuarios' }).click();
+    await page.getByRole('button', { name: 'Agregar usuario' }).click();
+    const dialogo = page.getByRole('dialog');
+    await dialogo.getByLabel('Usuario').fill(nombre);
+    await dialogo.getByLabel('Contraseña').fill('sin-mayusculas-1');
+    await dialogo.getByRole('button', { name: 'Guardar' }).click();
+    await expect(dialogo).toContainText('Falta una letra mayúscula.');
+    await dialogo.getByLabel('Contraseña').fill('Primera-2026');
+    await dialogo.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Usuario creado.')).toBeVisible();
+
+    await page.getByRole('searchbox').fill(nombre);
+    await page.getByRole('button', { name: `Editar ${nombre}` }).click();
+    await dialogo.getByLabel('Rol').selectOption({ label: 'Editor: también agrega, edita y elimina' });
+    await dialogo.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: nombre })).toContainText('Editor');
+    await page.getByRole('button', { name: 'Salir' }).click();
+
+    await entrar(page, nombre, 'Primera-2026');
+    await page.goto('/app/usuarios');
+    await expect(page).toHaveURL(/\/app\/$/);
+    await page.getByRole('link', { name: /Mi cuenta/ }).click();
+    await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
+    await dialogo.getByLabel('Contraseña actual').fill('Primera-2026');
+    await dialogo.getByLabel('Contraseña nueva', { exact: true }).fill('Segunda-2026');
+    await dialogo.getByLabel('Repite la contraseña nueva').fill('Otra-2026-x');
+    await dialogo.getByRole('button', { name: 'Cambiar' }).click();
+    await expect(dialogo).toContainText('No coincide con la contraseña nueva.');
+    await dialogo.getByLabel('Repite la contraseña nueva').fill('Segunda-2026');
+    await dialogo.getByRole('button', { name: 'Cambiar' }).click();
+    await expect(page.getByText('Contraseña cambiada.')).toBeVisible();
+    await page.getByRole('button', { name: 'Salir' }).click();
+    await entrar(page, nombre, 'Segunda-2026');
+    await page.getByRole('button', { name: 'Salir' }).click();
+
+    await entrar(page, 'admin', 'Admin-2026!');
+    await page.goto(`/app/usuarios?buscar=${nombre}`);
+    await page.getByRole('button', { name: `Eliminar ${nombre}` }).click();
+    await dialogo.getByRole('button', { name: 'Eliminar' }).click();
+    await expect(page.getByText(`Ninguno coincide con «${nombre}».`)).toBeVisible();
+});
+
 test('un error del servidor aparece junto a su campo', async ({ page }) => {
     await entrar(page);
     await page.getByRole('button', { name: 'Agregar persona' }).click();
@@ -105,13 +191,16 @@ for (const modo of ['light', 'dark'] as const) {
         await page.goto('/app/entrar');
         await expect(page.getByRole('heading', { name: 'Registro de personas' })).toBeVisible();
         await revisar('entrar');
-        await entrar(page, 'lector', 'Lector-2026');
+        await entrar(page, 'admin', 'Admin-2026!');
         await revisar('inicio');
         for (const [ruta, titulo] of [
             ['personas', 'Personas'],
             ['personas/123456', 'Juan Pérez'],
             ['profesiones', 'Profesiones'],
+            ['telefonos', 'Teléfonos'],
             ['historial', 'Historial'],
+            ['cuenta', 'Mi cuenta'],
+            ['usuarios', 'Usuarios'],
             ['no-existe', 'Esta página no existe'],
         ]) {
             await page.goto(`/app/${ruta}`);

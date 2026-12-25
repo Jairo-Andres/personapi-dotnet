@@ -15,6 +15,7 @@ public class TelefonoApiTests(AppFixture app) : AppTest(app)
 
         var cambio = new TelefonoDto { Num = "3001234567", Oper = "Tigo", Duenio = 200 };
         Assert.Equal(HttpStatusCode.NoContent, (await Client.PutAsJsonAsync("/api/Telefono/3001234567", cambio)).StatusCode);
+        cambio.Version = 1;
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<TelefonoDto>("/api/Telefono/3001234567"));
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync("/api/Telefono/3001234567")).StatusCode);

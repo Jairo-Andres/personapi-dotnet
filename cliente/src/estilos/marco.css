@@ -70,17 +70,23 @@
     margin-top: auto;
     padding-left: 0.9rem;
 }
-.menu-pie p {
+.menu-cuenta {
     flex: 1;
+    padding: 0.35rem 0.5rem 0.35rem 0;
     min-width: 0;
     font-weight: 650;
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
-.menu-pie small {
+.menu-cuenta small {
     display: block;
     color: #b9c0e0;
     font-weight: 400;
+    white-space: nowrap;
+}
+.menu-cuenta:is(:hover, .activa) small {
+    color: var(--amarillo);
+    text-decoration: underline;
 }
 
 .marco > main {
@@ -117,14 +123,16 @@
         margin: 0 0 0 auto;
         gap: 0.25rem;
     }
-    .menu-pie p {
+    .menu-cuenta {
         text-align: right;
-        padding-right: 0.25rem;
+    }
+    .solo-ancho {
+        display: none !important;
     }
     .menu nav {
         position: fixed;
         inset: auto 0 0;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 0;
         padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom));
         background: var(--negro);
@@ -136,12 +144,21 @@
         gap: 0.1rem;
         min-height: 3.4rem;
         padding: 0;
-        font-size: 0.875rem;
+        font-size: 0.78rem;
     }
     .marco > main {
         padding-bottom: 7rem;
     }
     .avisos {
         bottom: 5.5rem;
+    }
+}
+
+@media (max-width: 24rem) {
+    .menu nav {
+        padding-inline: 0;
+    }
+    .menu nav a {
+        font-size: 0.72rem;
     }
 }

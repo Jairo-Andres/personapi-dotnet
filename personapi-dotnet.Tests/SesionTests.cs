@@ -11,34 +11,27 @@ public class SesionTests(AppFixture app) : AppTest(app)
     private static Task<HttpResponseMessage> EntrarAsync(HttpClient client, string usuario, string clave = AppFixture.Clave) =>
         client.PostAsJsonAsync("/api/Sesion", new LoginDto { Usuario = usuario, Clave = clave });
 
-    /// <summary>Hace lo mismo que HttpClient de Angular: copia la cookie en la cabecera.</summary>
-    private static void UsarToken(HttpClient client, HttpResponseMessage response)
-    {
-        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(ApiAntiforgery.CookieName + "="));
-        client.DefaultRequestHeaders.Remove(ApiAntiforgery.HeaderName);
-        client.DefaultRequestHeaders.Add(
-            ApiAntiforgery.HeaderName, Uri.UnescapeDataString(cookie.Split(';')[0][(ApiAntiforgery.CookieName.Length + 1)..]));
-    }
-
     [Fact]
     public async Task Sin_entrar_responde_que_no_hay_nadie()
     {
         var sesion = await App.CreateAnonymousClient().GetFromJsonAsync<SesionDto>("/api/Sesion");
 
         Assert.Null(sesion!.Usuario);
-        Assert.False(sesion.PuedeEditar);
+        Assert.Null(sesion.Rol);
     }
 
     [Theory]
-    [InlineData(AppFixture.Editor, true)]
-    [InlineData(AppFixture.Lector, false)]
-    public async Task Al_entrar_la_api_acepta_la_cookie(string usuario, bool puedeEditar)
+    [InlineData(AppFixture.Lector, Roles.Lector, false)]
+    [InlineData(AppFixture.Editor, Roles.Editor, false)]
+    [InlineData(AppFixture.Administrador, Roles.Administrador, false)]
+    [InlineData(AppFixture.Compartida, Roles.Lector, true)]
+    public async Task Al_entrar_la_api_acepta_la_cookie(string usuario, string rol, bool compartida)
     {
         using var client = App.CreateAnonymousClient();
 
         var sesion = await (await EntrarAsync(client, usuario)).Content.ReadFromJsonAsync<SesionDto>();
 
-        Assert.Equal((usuario, puedeEditar), (sesion!.Usuario, sesion.PuedeEditar));
+        Assert.Equal((usuario, rol, compartida), (sesion!.Usuario, sesion.Rol, sesion.Compartida));
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/Persona")).StatusCode);
     }
 
@@ -61,7 +54,7 @@ public class SesionTests(AppFixture app) : AppTest(app)
         await (await client.PostAsJsonAsync("/api/Persona", Datos.Persona())).AssertProblemaAsync(HttpStatusCode.BadRequest);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/Persona/100")).StatusCode);
 
-        UsarToken(client, entrada);
+        client.UsarTokenCsrf(entrada);
         await client.CrearAsync("Persona", Datos.Persona());
     }
 
@@ -71,7 +64,7 @@ public class SesionTests(AppFixture app) : AppTest(app)
         using var lector = App.CreateAnonymousClient();
         using var editor = App.CreateAnonymousClient();
         await EntrarAsync(editor, AppFixture.Editor);
-        UsarToken(editor, await EntrarAsync(lector, AppFixture.Lector));
+        editor.UsarTokenCsrf(await EntrarAsync(lector, AppFixture.Lector));
 
         await (await editor.PostAsJsonAsync("/api/Persona", Datos.Persona())).AssertProblemaAsync(HttpStatusCode.BadRequest);
     }
@@ -80,7 +73,7 @@ public class SesionTests(AppFixture app) : AppTest(app)
     public async Task Un_lector_tampoco_escribe_con_la_cookie()
     {
         using var client = App.CreateAnonymousClient();
-        UsarToken(client, await EntrarAsync(client, AppFixture.Lector));
+        client.UsarTokenCsrf(await EntrarAsync(client, AppFixture.Lector));
 
         await (await client.PostAsJsonAsync("/api/Persona", Datos.Persona())).AssertProblemaAsync(HttpStatusCode.Forbidden);
     }
@@ -89,7 +82,7 @@ public class SesionTests(AppFixture app) : AppTest(app)
     public async Task Al_salir_la_cookie_deja_de_servir()
     {
         using var client = App.CreateAnonymousClient();
-        UsarToken(client, await EntrarAsync(client, AppFixture.Editor));
+        client.UsarTokenCsrf(await EntrarAsync(client, AppFixture.Editor));
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync("/api/Sesion")).StatusCode);
 

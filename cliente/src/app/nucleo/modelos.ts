@@ -1,8 +1,12 @@
 // Los mismos contratos que publica la API (personapi-dotnet/Contracts).
 
+export type Rol = 'Lector' | 'Editor' | 'Administrador';
+
 export interface SesionActual {
     usuario: string | null;
-    puedeEditar: boolean;
+    rol: Rol | null;
+    /** De demostración: su contraseña es pública y no se puede cambiar. */
+    compartida: boolean;
     pista: string;
 }
 
@@ -22,12 +26,16 @@ export interface Persona {
     apellido: string;
     genero: Genero;
     edad: number | null;
+    /** Se devuelve al editar: así el servidor sabe si alguien más cambió el registro. */
+    version: number;
 }
 
 export interface Telefono {
     num: string;
     oper: string;
     duenio: number;
+    persona?: string | null;
+    version: number;
 }
 
 export interface Estudio {
@@ -36,12 +44,22 @@ export interface Estudio {
     fecha: string | null;
     univer: string | null;
     profesion?: string | null;
+    version: number;
 }
 
 export interface Profesion {
     id: number;
     nom: string;
     des: string | null;
+    version: number;
+}
+
+export interface Usuario {
+    nombre: string;
+    rol: Rol;
+    compartida: boolean;
+    /** Está en la configuración del servidor: no se puede eliminar. */
+    fija: boolean;
 }
 
 export interface Ficha {
@@ -57,7 +75,7 @@ export interface Cambio {
     fecha: string;
     usuario: string;
     accion: Accion;
-    entidad: 'Persona' | 'Profesion' | 'Estudio' | 'Telefono';
+    entidad: 'Persona' | 'Profesion' | 'Estudio' | 'Telefono' | 'Usuario';
     clave: string;
     campos: string[];
 }

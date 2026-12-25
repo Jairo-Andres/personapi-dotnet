@@ -288,6 +288,11 @@ namespace personapi_dotnet.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("univer");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
                     b.HasKey("IdProf", "CcPer")
                         .HasName("PK__estudios__FB3F71A6AED01524");
 
@@ -326,6 +331,11 @@ namespace personapi_dotnet.Migrations
                         .HasColumnType("nvarchar(45)")
                         .HasColumnName("nombre");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
                     b.HasKey("Cc")
                         .HasName("PK__persona__3213666D0C8EDE94");
 
@@ -347,6 +357,11 @@ namespace personapi_dotnet.Migrations
                         .HasMaxLength(90)
                         .HasColumnType("nvarchar(90)")
                         .HasColumnName("nom");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
 
                     b.HasKey("Id")
                         .HasName("PK__profesio__3213E83FA37B88C0");
@@ -370,6 +385,11 @@ namespace personapi_dotnet.Migrations
                         .HasMaxLength(45)
                         .HasColumnType("nvarchar(45)")
                         .HasColumnName("oper");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int")
+                        .HasColumnName("version");
 
                     b.HasKey("Num")
                         .HasName("PK__telefono__DF908D65862EB666");

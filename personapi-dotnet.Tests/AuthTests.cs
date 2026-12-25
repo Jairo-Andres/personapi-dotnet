@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using personapi_dotnet.Auth;
 using personapi_dotnet.Contracts;
@@ -21,6 +22,7 @@ public class AuthTests(AppFixture app) : AppTest(app)
     [InlineData("/api/Profesion")]
     [InlineData("/api/Estudio")]
     [InlineData("/api/Telefono")]
+    [InlineData("/api/Usuario")]
     public async Task Sin_token_la_api_devuelve_401(string url) =>
         await (await App.CreateAnonymousClient().GetAsync(url)).AssertProblemaAsync(HttpStatusCode.Unauthorized);
 
@@ -37,18 +39,19 @@ public class AuthTests(AppFixture app) : AppTest(app)
 
     /// <summary>Revisa todas las rutas, también las que se añadan después.</summary>
     [Fact]
-    public void Toda_ruta_que_escribe_exige_el_rol_Editor()
+    public void Toda_ruta_que_escribe_exige_un_rol_que_lo_permita()
     {
         string[] publicas =
         [
             "AuthController.Login", "CuentaController.Login", "CuentaController.Logout",
             "SesionController.Login", "SesionController.Logout",
+            "ClaveController.Update", // Cada cual cambia la suya.
         ];
         var sinProteger = App.Services.GetServices<EndpointDataSource>()
             .SelectMany(source => source.Endpoints)
             .Where(e => e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods is { } methods
                 && methods.Any(m => m is "POST" or "PUT" or "PATCH" or "DELETE"))
-            .Where(e => !e.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(a => a.Roles == Roles.Editor))
+            .Where(e => !e.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(a => a.Roles is Roles.Editor or Roles.Administrador))
             .Select(e => e.DisplayName!)
             .Where(name => !publicas.Any(name.Contains))
             .ToList();
@@ -77,8 +80,8 @@ public class AuthTests(AppFixture app) : AppTest(app)
     {
         var tokens = new TokenService(new AuthOptions { JwtKey = clave }, new RelojDesplazado(minutos));
         using var client = App.CreateAnonymousClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer", tokens.Create(new IdentityUser("alguien"), []).Token);
+        await App.WithDbAsync(async db => client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer", tokens.Create(await db.Users.SingleAsync(u => u.UserName == AppFixture.Lector), []).Token));
 
         Assert.Equal(esperado, (await client.GetAsync("/api/Persona")).StatusCode);
     }
@@ -108,6 +111,33 @@ public class AuthTests(AppFixture app) : AppTest(app)
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, "bloqueable", AppFixture.Clave)).StatusCode);
+    }
+
+    /// <summary>Su contraseña es pública: si se bloqueara, cualquiera dejaría la demo cerrada para todos.</summary>
+    [Fact]
+    public async Task Una_cuenta_compartida_no_se_bloquea()
+    {
+        using var client = App.CreateAnonymousClient();
+        for (var i = 0; i < 7; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, AppFixture.Compartida, "incorrecta")).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await LoginAsync(client, AppFixture.Compartida, AppFixture.Clave)).StatusCode);
+    }
+
+    /// <summary>La cuenta de la demo ya existía cuando se añadió la opción.</summary>
+    [Fact]
+    public async Task Al_arrancar_se_desbloquea_una_cuenta_que_pasa_a_ser_compartida()
+    {
+        await App.WithDbAsync(db => db.Users.Where(u => u.UserName == AppFixture.Compartida).ExecuteUpdateAsync(s => s
+            .SetProperty(u => u.LockoutEnabled, true)
+            .SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddHours(1))));
+
+        await using var factory = App.WithWebHostBuilder(_ => { });
+
+        Assert.Equal(HttpStatusCode.OK,
+            (await LoginAsync(factory.CreateClient(), AppFixture.Compartida, AppFixture.Clave)).StatusCode);
     }
 
     [Fact]

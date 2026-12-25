@@ -12,3 +12,6 @@ export const conSesion: CanActivateFn = (_ruta, estado) =>
 
 export const sinSesion: CanActivateFn = () =>
     inject(Sesion).usuario() === null || inject(Router).createUrlTree(['/']);
+
+export const soloAdministracion: CanActivateFn = () =>
+    inject(Sesion).administra() || inject(Router).createUrlTree(['/']);

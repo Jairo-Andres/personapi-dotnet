@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { conSesion, sinSesion } from './nucleo/guardias';
+import { conSesion, sinSesion, soloAdministracion } from './nucleo/guardias';
 import { Marco } from './marco';
 
 export const rutas: Routes = [
@@ -34,6 +34,22 @@ export const rutas: Routes = [
                 path: 'profesiones',
                 title: 'Profesiones - personapi',
                 loadComponent: () => import('./paginas/profesiones').then((m) => m.Profesiones),
+            },
+            {
+                path: 'telefonos',
+                title: 'Teléfonos - personapi',
+                loadComponent: () => import('./paginas/telefonos').then((m) => m.Telefonos),
+            },
+            {
+                path: 'cuenta',
+                title: 'Mi cuenta - personapi',
+                loadComponent: () => import('./paginas/cuenta').then((m) => m.Cuenta),
+            },
+            {
+                path: 'usuarios',
+                title: 'Usuarios - personapi',
+                canActivate: [soloAdministracion],
+                loadComponent: () => import('./paginas/usuarios').then((m) => m.Usuarios),
             },
             {
                 path: 'historial',

@@ -36,8 +36,14 @@ public class PersonaDto
     [Range(0, 130, ErrorMessage = "La edad debe estar entre {1} y {2}.")]
     public int? Edad { get; set; }
 
+    /// <summary>
+    /// Al editar, la versión que se leyó: si alguien cambió el registro después, se rechaza con un 409.
+    /// Sin ella se guarda sin comprobarlo.
+    /// </summary>
+    public int? Version { get; set; }
+
     internal static PersonaDto From(Persona p) =>
-        new() { Cc = p.Cc, Nombre = p.Nombre, Apellido = p.Apellido, Genero = p.Genero, Edad = p.Edad };
+        new() { Cc = p.Cc, Nombre = p.Nombre, Apellido = p.Apellido, Genero = p.Genero, Edad = p.Edad, Version = p.Version };
 
     internal void CopyTo(Persona p) =>
         (p.Nombre, p.Apellido, p.Genero, p.Edad) = (Nombre, Apellido, Genero, Edad);

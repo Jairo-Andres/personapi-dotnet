@@ -54,9 +54,11 @@ public class SesionController(
     private SesionDto Current()
     {
         antiforgery.IssueToken(HttpContext);
+        var usuario = User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
         return new SesionDto(
-            User.Identity?.IsAuthenticated == true ? User.Identity.Name : null,
-            User.IsInRole(Roles.Editor),
+            usuario,
+            usuario is null ? null : Roles.Principal([.. Roles.Todos.Where(User.IsInRole)]),
+            usuario is not null && options.FindSeed(usuario)?.Shared == true,
             options.LoginHint);
     }
 }

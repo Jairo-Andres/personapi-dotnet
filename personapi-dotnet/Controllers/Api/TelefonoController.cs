@@ -38,11 +38,13 @@ public class TelefonoController(TelefonoService service) : ApiControllerBase
 
     /// <summary>Reemplaza los datos de un teléfono.</summary>
     /// <response code="400">Datos inválidos, el dueño no existe, o el identificador no coincide con el de la URL.</response>
+    /// <response code="409">Alguien lo cambió después de la versión enviada.</response>
     [HttpPut("{num}")]
     [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> Update(string num, TelefonoDto dto, CancellationToken ct)
     {
         if (num != dto.Num)

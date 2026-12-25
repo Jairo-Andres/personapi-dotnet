@@ -3,7 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { SesionActual } from './modelos';
 
-const NADIE: SesionActual = { usuario: null, puedeEditar: false, pista: '' };
+const NADIE: SesionActual = { usuario: null, rol: null, compartida: false, pista: '' };
 
 /** Quién usa la aplicación. La sesión está en una cookie que este código no puede leer. */
 @Injectable({ providedIn: 'root' })
@@ -12,7 +12,10 @@ export class Sesion {
     private readonly actual = signal(NADIE);
 
     readonly usuario = computed(() => this.actual().usuario);
-    readonly puedeEditar = computed(() => this.actual().puedeEditar);
+    readonly rol = computed(() => this.actual().rol);
+    readonly compartida = computed(() => this.actual().compartida);
+    readonly administra = computed(() => this.rol() === 'Administrador');
+    readonly puedeEditar = computed(() => this.rol() === 'Editor' || this.administra());
     readonly pista = computed(() => this.actual().pista);
     readonly sinConexion = signal(false);
 

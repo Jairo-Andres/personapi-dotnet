@@ -6,8 +6,21 @@ export interface Fallo {
     campos: Record<string, string>;
 }
 
+/** Un dato que se rechaza antes de enviarlo. */
+export class ErrorDeCampo extends Error {
+    constructor(
+        readonly campo: string,
+        mensaje: string,
+    ) {
+        super(mensaje);
+    }
+}
+
 /** Convierte un error de la API (RFC 9457) en algo que se pueda enseñar. */
 export function leerFallo(error: unknown): Fallo {
+    if (error instanceof ErrorDeCampo) {
+        return { mensaje: 'Revisa los campos marcados.', campos: { [error.campo]: error.message } };
+    }
     if (!(error instanceof HttpErrorResponse)) {
         return { mensaje: 'Algo falló en esta página. Recárgala e inténtalo de nuevo.', campos: {} };
     }
@@ -31,7 +44,7 @@ export function leerFallo(error: unknown): Fallo {
 
     const porEstado: Record<number, string | undefined> = {
         401: problema.title ?? 'Tu sesión caducó. Vuelve a entrar.',
-        403: 'Tu usuario solo puede consultar.',
+        403: 'Tu usuario no tiene permiso para hacer esto.',
         404: 'Ese registro ya no existe. Es posible que alguien lo haya eliminado.',
         429: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
     };

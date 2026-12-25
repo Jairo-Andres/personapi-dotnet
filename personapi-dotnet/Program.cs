@@ -16,7 +16,9 @@ builder.Services.AddScoped<EstudioService>();
 builder.Services.AddScoped<TelefonoService>();
 builder.Services.AddScoped<CambioService>();
 builder.Services.AddScoped<ResumenService>();
+builder.Services.AddScoped<UsuarioService>();
 
+builder.Services.AddStaticFileCompression();
 builder.Services.AddControllersWithViews();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
@@ -28,7 +30,7 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "personapi-dotnet",
-        Version = "v1",
+        Version = "2.0",
         Description = "Gestión de personas, profesiones, estudios y teléfonos.",
     });
     options.IncludeXmlComments(Assembly.GetExecutingAssembly());
@@ -72,6 +74,7 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
     app.UseSwaggerUI();
 }
 
+app.UseStaticFileCompression();
 app.UseStaticFiles(ClienteWeb.StaticFiles);
 app.UseRouting();
 app.UseRateLimiter();

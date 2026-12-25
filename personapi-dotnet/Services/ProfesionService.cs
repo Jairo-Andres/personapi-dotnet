@@ -37,6 +37,7 @@ public class ProfesionService(PersonaDbContext db)
         dto.CopyTo(profesion);
         db.Profesions.Add(profesion);
         await db.SaveChangesAsync(ct);
+        dto.Version = profesion.Version;
         return OperationResult.Ok;
     }
 
@@ -47,9 +48,7 @@ public class ProfesionService(PersonaDbContext db)
             return OperationResult.NotFound;
         }
 
-        dto.CopyTo(profesion);
-        await db.SaveChangesAsync(ct);
-        return OperationResult.Ok;
+        return await db.UpdateAsync(profesion, dto.Version, () => dto.CopyTo(profesion), ct);
     }
 
     /// <summary>Los estudios asociados se borran con ella (ON DELETE CASCADE).</summary>

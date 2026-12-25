@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -44,7 +45,9 @@ public static class AuthSetup
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<PersonaDbContext>()
-            .AddSignInManager();
+            .AddErrorDescriber<ErroresDeIdentity>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
 
         // Las páginas usan la cookie. La API acepta un token o, para la interfaz Angular, la misma cookie;
         // en ese caso ApiAntiforgery exige además el token CSRF en todo lo que escribe.
@@ -66,6 +69,7 @@ public static class AuthSetup
                     RoleClaimType = "role",
                     ClockSkew = TimeSpan.FromSeconds(30),
                 };
+                jwt.Events = new JwtBearerEvents { OnTokenValidated = RejectOldTokenAsync };
             });
         authentication.AddIdentityCookies();
 
@@ -77,6 +81,10 @@ public static class AuthSetup
             cookie.AccessDeniedPath = "/Cuenta/Denegado";
             cookie.ExpireTimeSpan = TimeSpan.FromHours(8);
         });
+
+        // Cada cuánto se comprueba que una sesión abierta sigue valiendo: si se borra la cuenta, cambia de rol
+        // o de contraseña, las demás sesiones se cierran en ese plazo.
+        builder.Services.Configure<SecurityStampValidatorOptions>(stamp => stamp.ValidationInterval = TimeSpan.FromMinutes(1));
 
         // Todo exige sesión salvo lo marcado con [AllowAnonymous]: olvidarse de proteger algo lo deja cerrado.
         builder.Services.AddAuthorizationBuilder()
@@ -99,33 +107,53 @@ public static class AuthSetup
     private static bool UsesCookie(HttpRequest request) =>
         !request.Headers.ContainsKey(HeaderNames.Authorization) && request.Cookies.ContainsKey(SessionCookie);
 
-    /// <summary>Crea los roles y los usuarios configurados que falten. No cambia los que ya existen.</summary>
+    private static async Task RejectOldTokenAsync(TokenValidatedContext context)
+    {
+        var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
+        var id = context.Principal!.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (id is null || await users.FindByIdAsync(id) is not { } user || !TokenService.IsCurrent(context.Principal!, user))
+        {
+            context.Fail("La cuenta cambió después de emitir el token.");
+        }
+    }
+
+    /// <summary>
+    /// Crea los roles y los usuarios configurados que falten. A los que ya existen no les cambia ni la
+    /// contraseña ni el rol.
+    /// </summary>
     public static async Task InitializeUsersAsync(this WebApplication app)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
+        foreach (var role in Roles.Todos)
+        {
+            if (!await roles.RoleExistsAsync(role))
+            {
+                EnsureSucceeded(await roles.CreateAsync(new IdentityRole(role)));
+            }
+        }
+
         foreach (var seed in app.Services.GetRequiredService<AuthOptions>().Users)
         {
-            if (seed.Role is not (Roles.Lector or Roles.Editor))
+            if (!Roles.Todos.Contains(seed.Role))
             {
                 throw new InvalidOperationException($"Auth:Users: el rol «{seed.Role}» no existe.");
             }
 
-            if (await users.FindByNameAsync(seed.Name) is not null)
+            var user = await users.FindByNameAsync(seed.Name);
+            if (user is null)
             {
-                continue;
+                user = new IdentityUser(seed.Name);
+                EnsureSucceeded(await users.CreateAsync(user, seed.Password));
+                EnsureSucceeded(await users.AddToRolesAsync(user, Roles.Incluidos(seed.Role)));
             }
 
-            if (!await roles.RoleExistsAsync(seed.Role))
+            if (user.LockoutEnabled == seed.Shared)
             {
-                EnsureSucceeded(await roles.CreateAsync(new IdentityRole(seed.Role)));
+                EnsureSucceeded(await users.SetLockoutEnabledAsync(user, !seed.Shared));
             }
-
-            var user = new IdentityUser(seed.Name) { LockoutEnabled = true };
-            EnsureSucceeded(await users.CreateAsync(user, seed.Password));
-            EnsureSucceeded(await users.AddToRoleAsync(user, seed.Role));
         }
     }
 

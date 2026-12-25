@@ -14,8 +14,8 @@ public abstract class ApiControllerBase : ControllerBase
     protected ActionResult ToProblem(OperationResult result) => result.Status switch
     {
         OperationStatus.NotFound => NotFound(),
-        OperationStatus.Conflict => Problem(title: result.Message, statusCode: StatusCodes.Status409Conflict),
-        OperationStatus.InvalidReference => InvalidField(result.Field, result.Message),
+        OperationStatus.Conflict or OperationStatus.Stale => Problem(title: result.Message, statusCode: StatusCodes.Status409Conflict),
+        OperationStatus.InvalidField => InvalidField(result.Field, result.Message),
         _ => throw new ArgumentOutOfRangeException(nameof(result), result.Status, "No es un error."),
     };
 

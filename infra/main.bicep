@@ -21,6 +21,10 @@ param jwtKey string
 @minLength(10)
 param editorPassword string
 
+@secure()
+@minLength(10)
+param adminPassword string
+
 var databaseName = 'persona_db'
 
 resource sqlServer 'Microsoft.Sql/servers@2023-08-01' = {
@@ -131,6 +135,10 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'Auth__Users__1__Name', value: 'lector' }
         { name: 'Auth__Users__1__Password', value: 'Lector-2026' } // Pública a propósito: solo consulta datos inventados.
         { name: 'Auth__Users__1__Role', value: 'Lector' }
+        { name: 'Auth__Users__1__Shared', value: 'true' }
+        { name: 'Auth__Users__2__Name', value: 'admin' }
+        { name: 'Auth__Users__2__Password', value: adminPassword }
+        { name: 'Auth__Users__2__Role', value: 'Administrador' }
         { name: 'Database__SeedDemoData', value: 'true' }
         { name: 'Swagger__Enabled', value: 'true' }
       ]
