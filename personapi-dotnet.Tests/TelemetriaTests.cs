@@ -25,7 +25,7 @@ public class TelemetriaTests(AppFixture app) : AppTest(app)
     [InlineData("/api/Persona/1020304050", "/api/Persona/{id:long}")]
     [InlineData("/api/Persona?buscar=1020304050", "/api/Persona")]
     [InlineData("/PersonaView/Details/1020304050", "/PersonaView/Details")]
-    [InlineData("/no-existe/1020304050", "/Home/Error")]
+    [InlineData("/no-existe/1020304050", "/(sin ruta)")]
     public async Task La_cedula_no_sale_hacia_la_telemetria(string url, string ruta)
     {
         await Client.CrearAsync("Persona", Datos.Persona(1020304050));

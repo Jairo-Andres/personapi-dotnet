@@ -34,7 +34,6 @@ public static class Telemetry
     /// </summary>
     private static string SafePath(HttpContext context)
     {
-        // Las páginas de error sustituyen la ruta original; de ella no se envía nada.
         var values = context.Request.RouteValues;
         return context.GetEndpoint() switch
         {
