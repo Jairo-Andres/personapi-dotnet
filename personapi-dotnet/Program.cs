@@ -6,7 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Agregar servicios de Swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();  // Esto deber韆 ser suficiente para generar la documentaci髇 Swagger
+builder.Services.AddSwaggerGen();  // Esto deber铆a ser suficiente para generar la documentaci贸n Swagger
 
 // Configurar para escuchar en todas las interfaces (0.0.0.0) y en el puerto 80
 builder.WebHost.UseUrls("http://0.0.0.0:80");
@@ -14,7 +14,7 @@ builder.WebHost.UseUrls("http://0.0.0.0:80");
 // Agregar servicios al contenedor
 builder.Services.AddControllersWithViews();
 
-// Configurar Entity Framework y la cadena de conexi髇
+// Configurar Entity Framework y la cadena de conexi贸n
 builder.Services.AddDbContext<PersonaDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -37,7 +37,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configuraci髇 de middleware para el manejo de errores
+// Configuraci贸n de middleware para el manejo de errores
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -55,13 +55,13 @@ else
 // Redireccionar HTTP a HTTPS
 app.UseHttpsRedirection();
 
-// Servir archivos est醫icos
+// Servir archivos est谩ticos
 app.UseStaticFiles();
 
 // Configurar enrutamiento
 app.UseRouting();
 
-// Configurar autorizaci髇
+// Configurar autorizaci贸n
 app.UseAuthorization();
 
 // Mapear rutas de controladores

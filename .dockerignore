@@ -1,0 +1,8 @@
+**/bin
+**/obj
+**/*.db*
+.git
+.github
+.env
+docs
+personapi-dotnet.Tests

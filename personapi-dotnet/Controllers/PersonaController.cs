@@ -15,7 +15,7 @@ namespace personapi_dotnet.Controllers
             _repository = repository;
         }
 
-        // MÈtodo GET para obtener todas las personas
+        // M√©todo GET para obtener todas las personas
         [HttpGet]
         public IActionResult GetPersonas()
         {
@@ -23,7 +23,7 @@ namespace personapi_dotnet.Controllers
             return Ok(personas); // Devuelve los datos en formato JSON
         }
 
-        // MÈtodo GET para obtener una persona por ID
+        // M√©todo GET para obtener una persona por ID
         [HttpGet("{id}")]
         public IActionResult GetPersona(long id)
         {
@@ -35,7 +35,7 @@ namespace personapi_dotnet.Controllers
             return Ok(persona); // Devuelve los datos de una persona en formato JSON
         }
 
-        // MÈtodo POST para crear una nueva persona
+        // M√©todo POST para crear una nueva persona
         [HttpPost]
         public IActionResult CreatePersona([FromBody] Persona persona)
         {
@@ -46,7 +46,7 @@ namespace personapi_dotnet.Controllers
 
             if (_repository.Exists(persona.Cc))
             {
-                return Conflict("La persona con esta cÈdula ya est· registrada.");
+                return Conflict("La persona con esta c√©dula ya est√° registrada.");
             }
 
             _repository.Insert(persona);
@@ -54,7 +54,7 @@ namespace personapi_dotnet.Controllers
             return CreatedAtAction("GetPersona", new { id = persona.Cc }, persona);
         }
 
-        // MÈtodo PUT para actualizar una persona existente
+        // M√©todo PUT para actualizar una persona existente
         [HttpPut("{id}")]
         public IActionResult UpdatePersona(long id, [FromBody] Persona persona)
         {
@@ -73,7 +73,7 @@ namespace personapi_dotnet.Controllers
             return NoContent();
         }
 
-        // MÈtodo DELETE para eliminar una persona
+        // M√©todo DELETE para eliminar una persona
         [HttpDelete("{id}")]
         public IActionResult DeletePersona(long id)
         {

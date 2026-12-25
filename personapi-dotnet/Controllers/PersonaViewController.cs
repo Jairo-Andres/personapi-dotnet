@@ -47,7 +47,7 @@ namespace personapi_dotnet.Controllers
 
             if (_repository.Exists(persona.Cc))
             {
-                ModelState.AddModelError("Cc", "La persona con esta cÈdula ya est· registrada.");
+                ModelState.AddModelError("Cc", "La persona con esta c√©dula ya est√° registrada.");
                 return View(persona);
             }
 

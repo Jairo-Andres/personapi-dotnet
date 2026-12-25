@@ -11,18 +11,18 @@ WORKDIR /src
 # Copiar el archivo de proyecto y restaurar dependencias
 COPY ["personapi-dotnet.csproj", "./"]
 
-# Añadir el paquete Swashbuckle.AspNetCore dentro del archivo de proyecto
+# AÃ±adir el paquete Swashbuckle.AspNetCore dentro del archivo de proyecto
 RUN dotnet add package Swashbuckle.AspNetCore 
 
 # Restaurar las dependencias del proyecto
 RUN dotnet restore "./personapi-dotnet.csproj"
 
-# Copiar todo el código fuente y construir
+# Copiar todo el cÃ³digo fuente y construir
 COPY . .
 WORKDIR "/src/."
 RUN dotnet build "personapi-dotnet.csproj" -c Release -o /app/build
 
-# Publicar la aplicación
+# Publicar la aplicaciÃ³n
 FROM build AS publish
 RUN dotnet publish "personapi-dotnet.csproj" -c Release -o /app/publish
 
