@@ -1,6 +1,7 @@
 # personapi-dotnet
 
 [![CI](https://github.com/Jairo-Andres/personapi-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Jairo-Andres/personapi-dotnet/actions/workflows/ci.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-1A7F37)](LICENSE)
 
 API REST y páginas web en **ASP.NET Core 10** para gestionar personas, profesiones, estudios y teléfonos, con **Entity Framework Core** y **SQL Server**.
 
@@ -131,3 +132,11 @@ dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambia
 - Los usuarios se crean por configuración: no hay registro, recuperación de contraseña ni pantalla para administrarlos.
 - Un token sigue siendo válido hasta que caduca (una hora), aunque al usuario se le quite el rol.
 - El historial no guarda los valores anteriores, así que no sirve para deshacer un cambio.
+
+## Licencia
+
+Código bajo licencia [MIT](LICENSE). El documento y los scripts de [`docs/laboratorio/`](docs/laboratorio/) se hicieron en pareja y quedan fuera de esa licencia.
+
+---
+
+Hecho por [Jairo Sierra](https://www.linkedin.com/in/jairo-andres31-analyst) · parte de su [portafolio](https://portafolio-jairo-sierra.vercel.app)
