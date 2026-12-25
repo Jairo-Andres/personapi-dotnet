@@ -1,0 +1,60 @@
+# Pruebas
+
+## Estrategia
+
+Las pruebas arrancan la aplicación completa y la usan por HTTP contra una base de datos real y desechable. No hay dobles: los fallos de este proyecto estaban entre las capas (rutas, validación, claves foráneas), justo lo que un doble escondería.
+
+| Archivo | Qué comprueba |
+|---|---|
+| `PersonaApiTests`, `ProfesionApiTests`, `EstudioApiTests`, `TelefonoApiTests` | Operaciones, validaciones, duplicados, referencias y 404 |
+| `WebTests` | Páginas, formularios con y sin token CSRF y mensajes al usuario |
+| `InfraestructuraTests` | Migraciones al día, salud, errores inesperados y configuración inválida |
+
+Son 84 casos y tardan unos 20 segundos en una tablet.
+
+## Ejecutarlas
+
+```bash
+dotnet test
+```
+
+Usan SQLite. Para SQL Server, define la conexión; cada ejecución crea su propia base y la borra al terminar:
+
+```bash
+PRUEBAS_SQLSERVER="Server=localhost;User Id=sa;Password=...;TrustServerCertificate=True" dotnet test
+```
+
+En Ubuntu dentro de proot (Termux), `dotnet test` no encuentra el ejecutable. Ahí se usa:
+
+```bash
+dotnet run --project personapi-dotnet.Tests
+```
+
+La CI ejecuta las dos variantes, mide la cobertura, revisa formato y vulnerabilidades, y levanta `docker compose` con SQL Server.
+
+## Fallos encontrados en la versión de 2024
+
+Los siete primeros se reprodujeron con la aplicación en marcha antes de corregirlos. Los dos últimos se vieron al leer el código.
+
+| # | Fallo | Antes | Ahora | Prueba |
+|---|---|---|---|---|
+| 1 | Borrar una persona con teléfonos | 500 | 409 | `Eliminar_con_telefonos_devuelve_409_y_no_borra_nada` |
+| 2 | Crear un teléfono con un dueño inexistente | 500 | 400 | `Crear_o_editar_con_un_duenio_inexistente_devuelve_400` |
+| 3 | Editar un estudio inexistente | 500 | 404 | `EstudioApiTests.Lo_que_no_existe_devuelve_404` |
+| 4 | Editar un teléfono inexistente | 500 | 404 | `TelefonoApiTests.Lo_que_no_existe_devuelve_404` |
+| 5 | Editar una profesión inexistente | 500 | 404 | `ProfesionApiTests.Lo_que_no_existe_devuelve_404` |
+| 6 | Se aceptaba edad -5 y género «Z» | 201 | 400 | `Crear_con_un_dato_invalido_devuelve_400_y_senala_el_campo` |
+| 7 | Los formularios no comprobaban el token CSRF | Guardaba | 400 | `Un_formulario_sin_token_se_rechaza` |
+| 8 | Tildes rotas en archivos guardados como ISO-8859 | «c�dula» | «cédula» | Codificación UTF-8 fijada en `.editorconfig` |
+| 9 | El borrado en cascada de estudios no estaba en la migración | Modelo y base distintos | Migración añadida | `El_modelo_no_tiene_cambios_sin_migrar` |
+
+## ¿Detectan los fallos?
+
+Para comprobarlo se reintrodujeron a propósito cinco defectos en una copia: sin CSRF, sin control al borrar personas, sin validar al dueño, con edades negativas y sin cascada. Fallaron 13 pruebas, al menos una por defecto.
+
+## Qué no cubren
+
+- Dos peticiones simultáneas reales: se simula el error que devolvería la base de datos.
+- Rendimiento y carga.
+- Actualizar una base de 2024 con datos: la migración se prueba sobre una base vacía.
+- Aspecto visual en distintos navegadores.

@@ -1,73 +1,92 @@
 # personapi-dotnet
 
-Este es un proyecto de API para la gestión de personas, estudios, profesiones y teléfonos. El proyecto utiliza ASP.NET Core y Entity Framework Core para manejar las operaciones CRUD de las diferentes entidades.
+[![CI](https://github.com/Jairo-Andres/personapi-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Jairo-Andres/personapi-dotnet/actions/workflows/ci.yml)
 
-## Requisitos previos
+API REST y páginas web en **ASP.NET Core 10** para gestionar personas, profesiones, estudios y teléfonos, con **Entity Framework Core** y **SQL Server**.
 
-Para configurar el ambiente y desplegar el proyecto, necesitarás:
+Empezó como laboratorio universitario de Arquitectura de Software. Después lo retomé como lo haría con un proyecto heredado: ejecutarlo, documentar sus fallos, corregirlos y dejar una prueba para que no vuelvan.
 
-- **.NET SDK** versión 8.0
-- **Docker** instalado y en ejecución
-- **SQL Server** como base de datos
-- **Visual Studio** para desarrollo
-- **Postman** o **Swagger UI** para probar los endpoints de la API
+## Qué cambió
 
-## Configuración del Ambiente y Despliegue
+| Antes | Ahora |
+|---|---|
+| .NET 8, sin soporte desde noviembre de 2026 | .NET 10 LTS |
+| Error 500 al borrar o editar datos relacionados | 400, 404 o 409 con una explicación |
+| Aceptaba edades negativas y géneros inexistentes | Validación en la API y en los formularios |
+| Formularios sin protección CSRF | Token obligatorio en todos |
+| Contraseña de la base en el repositorio | Variables de entorno; sin configurar, no arranca |
+| Reglas repetidas en ocho controladores | Una capa de servicios compartida |
+| Sin pruebas | Pruebas automáticas con SQLite y SQL Server |
 
-### 1. Clonar el Repositorio
+![Una persona con teléfonos no se puede borrar y la página explica por qué](docs/img/borrado-rechazado.png)
 
-Clona este repositorio a tu máquina local:
+El detalle de cada fallo y su prueba está en [docs/PRUEBAS.md](docs/PRUEBAS.md).
+
+## Probarlo
+
+**Con .NET 10**, sin instalar base de datos (usa SQLite y carga datos inventados):
 
 ```bash
-git clone <[URL_del_repositorio](https://github.com/Jairo-Andres/personapi-dotnet)>
+git clone https://github.com/Jairo-Andres/personapi-dotnet.git
 cd personapi-dotnet
+dotnet run --project personapi-dotnet
 ```
-### 2. Configurar la Base de Datos
-Asegúrate de tener SQL Server ejecutándose en tu máquina o en un contenedor Docker. Usa la cadena de conexión en appsettings.json para conectarte a tu base de datos. Modifica este archivo si es necesario para ajustar las credenciales y el servidor:
+
+- Páginas web: <http://localhost:5135>
+- API en Swagger: <http://localhost:5135/swagger>
+
+**Con Docker y SQL Server** (requiere un equipo x86-64):
+
 ```bash
+cp .env.example .env    # escribe una contraseña en MSSQL_SA_PASSWORD
+docker compose up --build
+```
+
+Queda en <http://localhost:8095>.
+
+## API
+
+| Recurso | Rutas |
+|---|---|
+| Personas | `/api/Persona`, `/api/Persona/{cc}` |
+| Profesiones | `/api/Profesion`, `/api/Profesion/{id}` |
+| Estudios | `/api/Estudio`, `/api/Estudio/{idProf}/{ccPer}` |
+| Teléfonos | `/api/Telefono`, `/api/Telefono/{num}` |
+
+![Endpoints documentados en Swagger](docs/img/swagger.png)
+
+Todas admiten `GET`, `POST`, `PUT` y `DELETE`. `/health` indica si hay conexión con la base.
+
+```bash
+curl -X POST http://localhost:5135/api/Telefono -H 'Content-Type: application/json' \
+  -d '{"num":"3001234567","oper":"Claro","duenio":999}'
+```
+
+```json
 {
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=persona_db;User Id=<USER>;Password=<PASSWORD>;"
-  }
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "Duenio": ["No existe una persona con esa cédula."] }
 }
 ```
-Estos datos <USER> <PASSWORD> son los configurados en la instalacion de SQL SERVER
-### 3. Restaurar las Dependencias
-Desde la raíz del proyecto, ejecuta el siguiente comando para restaurar todas las dependencias:
+
+## Desarrollo
+
 ```bash
-dotnet restore
+dotnet test                                                        # pruebas
+dotnet format                                                      # formato
+dotnet tool restore                                                # instala dotnet-ef
+dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambiar el modelo
 ```
-### 4. Crear y Aplicar Migraciones
-Para asegurarte de que la base de datos está actualizada, ejecuta:
-```bash
-dotnet ef database update
-```
-Esto aplicará todas las migraciones pendientes a tu base de datos SQL Server.
-### 5. Compilar el Proyecto
-Para compilar el proyecto, ejecuta:
-```bash
-dotnet build
-```
-### 6. Ejecutar el Proyecto Localmente
-Para ejecutar la API localmente en tu máquina, puedes usar:
-```bash
-dotnet run
-```
-Por defecto, la API se ejecutará en http://localhost:5135 (o en otro puerto especificado en el launchSettings.json).
-### 7. Uso de Docker
-Para ejecutar el proyecto dentro de un contenedor Docker:
--  Compilar la Imagen Docker -> En la raíz del proyecto, asegúrate de tener tu Dockerfile y ejecuta:
-```bash
-docker build -t personapi-dotnet .
-```
-- Ejecutar el Contenedor -> Luego de compilar la imagen, puedes ejecutar el contenedor con:  
-```bash
-docker run -p 8095:80 personapi-dotnet
-```
-La API estará disponible en http://localhost:8095.
-### 8. Acceder a Swagger UI
-Cuando el proyecto esté en ejecución, puedes acceder a la documentación interactiva Swagger UI en:
-```bash
-[dotnet run](http://localhost:8095/swagger)
-```
-Desde allí, se podra probar los endpoints de la API.
+
+## Documentación
+
+- [Arquitectura](docs/ARQUITECTURA.md): capas, modelo de datos, respuestas y configuración.
+- [Decisiones técnicas](docs/DECISIONES.md): qué se eligió, por qué y qué se pierde.
+- [Pruebas](docs/PRUEBAS.md): estrategia, fallos encontrados y límites.
+- [Laboratorio original](docs/laboratorio/): documento y scripts de 2024, hechos con Isabella Blanco Chaparro. Se conservan como referencia; el esquema vigente es el de las migraciones.
+
+## Límites actuales
+
+- **No tiene inicio de sesión.** Cualquiera que llegue a la aplicación puede cambiar los datos: no la publiques con datos reales.
+- Las listas no están paginadas.
