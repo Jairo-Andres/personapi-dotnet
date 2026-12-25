@@ -8,28 +8,32 @@ Las pruebas arrancan la aplicación completa y la usan por HTTP contra una base 
 |---|---|
 | `PersonaApiTests`, `ProfesionApiTests`, `EstudioApiTests`, `TelefonoApiTests` | Operaciones, validaciones, duplicados, referencias y 404 |
 | `WebTests` | Páginas, formularios con y sin token CSRF y mensajes al usuario |
-| `AuthTests` | Tokens, roles, bloqueo de cuentas, límite de intentos y que toda escritura exija el rol Editor |
+| `AuthTests` | Tokens, roles, bloqueo de cuentas, límite de intentos y que toda escritura exija un rol que lo permita |
 | `SesionTests` | La cookie de la interfaz: no se escribe sin token CSRF ni con el de otra persona |
-| `ResumenTests`, `ClienteWebTests` | Datos de los gráficos y ficha; rutas y caché de la interfaz Angular |
+| `ResumenTests`, `ClienteWebTests` | Datos de los gráficos y ficha; rutas, caché y compresión de la interfaz Angular |
+| `UsuarioTests` | Cuentas: quién las gestiona, cuáles no se tocan, y que un token o una sesión anteriores dejen de valer |
+| `ConcurrenciaTests` | Que la segunda edición simultánea se rechace en los cuatro recursos |
 | `HistorialTests` | Quién, qué y cuándo; que no se guarden valores ni operaciones fallidas |
 | `TelemetriaTests` | Que ninguna cédula salga hacia Application Insights |
 | `ListasTests` | Páginas completas y sin repetidos, y búsqueda con comodines de SQL |
 | `InfraestructuraTests` | Migraciones al día, cabeceras de seguridad, actualización de una base de 2024, salud, errores inesperados y configuración inválida |
 
-Son 156 casos y tardan alrededor de un minuto y medio en una tablet. Uno necesita SQL Server y se omite con SQLite.
+Son 197 casos y tardan alrededor de un minuto y medio en una tablet. Uno necesita SQL Server y se omite con SQLite.
 
 La interfaz Angular tiene las suyas en `cliente/`:
 
-- **23 unitarias** (Vitest): sesión, errores de la API, series de los gráficos y líneas de los carnés.
-- **6 recorridos** (Playwright), cada uno en escritorio y en móvil, con API y base de datos reales. Uno crea y elimina a una persona completa; dos abren todas las pantallas, en modo claro y oscuro, y fallan si hay un error en la consola, algo se desborda o axe encuentra un problema (WCAG 2.1 AA).
+- **24 unitarias** (Vitest): sesión, errores de la API, series de los gráficos y líneas de los carnés.
+- **9 recorridos** (Playwright) con API y base de datos reales, cada uno en cinco navegadores: Chromium, Firefox y Safari (WebKit) de escritorio, y Android y iPhone emulados. Uno crea y elimina a una persona completa, otro edita a la vez que alguien más y otro gestiona cuentas; dos abren todas las pantallas, en modo claro y oscuro, y fallan si hay un error en la consola, algo se desborda o axe encuentra un problema (WCAG 2.1 AA).
 
 ## Ejecutarlas
 
 ```bash
 dotnet test
+npm test --prefix cliente
+cd cliente && npx playwright test --project escritorio --project móvil    # con la aplicación en marcha
 ```
 
-Usan SQLite. Para SQL Server, define la conexión; cada ejecución crea su propia base y la borra al terminar:
+Las del servidor usan SQLite. Para SQL Server, define la conexión; cada ejecución crea su propia base y la borra al terminar:
 
 ```bash
 PRUEBAS_SQLSERVER="Server=localhost;User Id=sa;Password=...;TrustServerCertificate=True" dotnet test
@@ -41,7 +45,7 @@ También se puede ejecutar el proyecto directamente. Es lo que funciona en Ubunt
 dotnet run --project personapi-dotnet.Tests
 ```
 
-La CI ejecuta las dos variantes, mide la cobertura, revisa formato y vulnerabilidades, compila y prueba la interfaz, y la recorre en Chromium sobre `docker compose` con SQL Server.
+La CI ejecuta las dos variantes, mide la cobertura, revisa formato y vulnerabilidades, compila y prueba la interfaz, y la recorre en los cinco navegadores sobre `docker compose` con SQL Server.
 
 ## Fallos encontrados en la versión de 2024
 
@@ -65,6 +69,7 @@ Para comprobarlo se reintrodujeron a propósito cinco defectos en una copia: sin
 
 ## Qué no cubren
 
-- Dos peticiones simultáneas reales: se simula el error que devolvería la base de datos.
+- Dos peticiones simultáneas reales: se simula el orden en que llegarían a la base de datos.
 - Rendimiento y carga.
-- Aspecto visual en distintos navegadores. Todo se revisó en Chromium; no se ha probado en Firefox ni en Safari.
+- Aspecto visual: los recorridos comprueban que todo funciona, cabe y es accesible, pero nadie compara las capturas. A la vista solo se revisó en Chromium.
+- Safari en un equipo de Apple: se prueba WebKit, su motor, en Linux.
