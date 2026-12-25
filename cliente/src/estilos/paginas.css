@@ -1,0 +1,430 @@
+.arranque {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 2rem;
+    text-align: center;
+    color: var(--tenue);
+}
+
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+.filtros p {
+    color: var(--tenue);
+}
+.filtros .buscador {
+    flex-grow: 1;
+}
+.bloque {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    border-radius: 14px;
+    background: var(--papel);
+}
+
+/* Entrada */
+.entrar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    min-height: 100dvh;
+}
+.entrar-escena {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 2rem;
+    background: var(--negro);
+}
+.entrar-escena .carnet {
+    width: min(100%, 26rem);
+    z-index: 1;
+}
+.entrar-fondo {
+    position: absolute;
+    width: max(120%, 60rem);
+    aspect-ratio: 1;
+    animation: girar 240s linear infinite;
+}
+.entrar-fondo .roseta-fuera {
+    stroke: #c9973a;
+    opacity: 0.75;
+}
+.entrar-fondo .roseta-dentro {
+    stroke: #e0694c;
+    opacity: 0.85;
+}
+@keyframes girar {
+    to {
+        rotate: 1turn;
+    }
+}
+.entrar-lado {
+    display: grid;
+    gap: 1.5rem;
+    align-content: center;
+    padding: 2rem clamp(1.25rem, 5vw, 5rem);
+    background: var(--papel);
+}
+.entrar-lado form {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 26rem;
+}
+.pista {
+    max-width: 26rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radio);
+    background: var(--fondo);
+}
+.enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+}
+
+/* Inicio */
+.portada {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 1.5rem;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: 20px;
+    background: linear-gradient(115deg, var(--amarillo-claro), var(--amarillo));
+    color: var(--negro);
+}
+.portada :focus-visible {
+    outline-color: var(--negro);
+}
+.portada-roseta {
+    position: absolute;
+    right: -6%;
+    top: 50%;
+    width: 46rem;
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    opacity: 0.8;
+}
+.portada-cifras {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+}
+.portada h1 {
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+}
+.portada h1 strong {
+    display: block;
+    font-size: clamp(4.5rem, 3rem + 6vw, 8rem);
+    line-height: 0.9;
+    font-weight: 820;
+    letter-spacing: -0.05em;
+}
+.portada dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+}
+.portada dl div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+.portada dd {
+    font-size: 1.75rem;
+    font-weight: 750;
+    line-height: 1.1;
+}
+.portada dt {
+    font-weight: 600;
+}
+.boton-tinta {
+    background: var(--negro);
+    border-color: var(--negro);
+    color: #ffffff;
+}
+.boton-borde {
+    background: rgb(255 255 255 / 0.55);
+    border-color: var(--negro);
+    color: var(--negro);
+}
+
+/* En cascada hacia abajo y con el primero encima: de cada carné asoma la franja del nombre. */
+.abanico {
+    --paso-x: 30%;
+    --paso-y: 41%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 19rem;
+}
+.abanico a {
+    position: absolute;
+    width: min(66%, 17rem);
+    border-radius: 14px;
+    text-decoration: none;
+    transition: transform 0.35s var(--salida);
+}
+.abanico a:nth-child(1) {
+    z-index: 2;
+    transform: translate(calc(var(--paso-x) * -1), calc(var(--paso-y) * -1)) rotate(-5deg);
+}
+.abanico a:nth-child(2) {
+    z-index: 1;
+    transform: rotate(-2deg);
+}
+.abanico a:nth-child(3) {
+    transform: translate(var(--paso-x), var(--paso-y)) rotate(1deg);
+}
+.abanico:is(:hover, :focus-within) {
+    --paso-x: 38%;
+    --paso-y: 49%;
+}
+.abanico .carnet {
+    background: #ffffff;
+    box-shadow: 0 16px 32px -14px rgb(90 60 0 / 0.6);
+}
+
+.tablero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem;
+}
+.tablero > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+/* La última de cada columna crece: así las dos terminan a la misma altura. */
+.tablero > div > :last-child {
+    flex: 1;
+}
+
+/* Personas */
+.carnets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+}
+.carnets a {
+    display: block;
+    border-radius: 14px;
+    text-decoration: none;
+}
+.carnets .carnet {
+    transition:
+        transform 0.25s var(--salida),
+        box-shadow 0.25s;
+}
+.carnets app-roseta svg {
+    transition: rotate 0.9s var(--salida);
+}
+.carnets a:is(:hover, :focus-visible) .carnet {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 30px -18px rgb(60 40 0 / 0.7);
+}
+.carnets a:is(:hover, :focus-visible) app-roseta svg {
+    rotate: 40deg;
+}
+
+/* Ficha */
+.migaja {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-self: start;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.ficha {
+    display: grid;
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+.ficha-lado {
+    position: sticky;
+    top: 2rem;
+    display: grid;
+    gap: 1.25rem;
+}
+.ficha-cuerpo {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.linea li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 0 1.4rem 2rem;
+}
+.linea li:last-child {
+    padding-bottom: 0;
+}
+.linea li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--amarillo);
+    border: 3px solid var(--tinta);
+}
+.linea li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0.37rem;
+    top: 1.5rem;
+    bottom: -0.3rem;
+    width: 2px;
+    background: var(--linea);
+}
+.linea p,
+.telefonos p,
+.profesiones div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.linea strong,
+.telefonos strong {
+    display: block;
+    font-size: 1.125rem;
+    line-height: 1.3;
+}
+.linea span,
+.telefonos span,
+.profesiones p {
+    color: var(--tenue);
+}
+.telefonos li {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--linea);
+}
+.telefonos li:first-child {
+    border-top: 0;
+}
+.telefonos li > app-icono {
+    margin-right: 0.75rem;
+}
+
+/* Profesiones */
+.profesiones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+}
+.profesiones li {
+    display: flex;
+    align-items: center;
+    min-height: 6.5rem;
+    padding: 1rem 0.75rem 1rem 1rem;
+    border-radius: 14px;
+    background: var(--papel);
+}
+.profesiones app-roseta {
+    flex: none;
+    width: 4.25rem;
+    height: 4.25rem;
+    margin-right: 1rem;
+    border-radius: 50%;
+    background: var(--amarillo-claro);
+}
+
+/* Historial */
+.dia {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    border-top: 2px solid var(--tinta);
+}
+.dia h2 {
+    position: sticky;
+    top: 1.25rem;
+    align-self: start;
+    padding-top: 0.85rem;
+    font-size: 1.0625rem;
+}
+
+@media (max-width: 72rem) {
+    .ficha {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .ficha-lado {
+        position: static;
+    }
+    .ficha-lado .carnet {
+        max-width: 28rem;
+        width: 100%;
+    }
+}
+@media (max-width: 60rem) {
+    .portada {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .tablero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 48rem) {
+    .entrar {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+    .entrar-escena {
+        padding: 2.25rem 1.5rem;
+    }
+    .entrar-escena .carnet {
+        width: min(100%, 17rem);
+    }
+    .entrar-lado {
+        align-content: start;
+    }
+    .abanico {
+        height: 17rem;
+        --paso-x: 20%;
+    }
+    .portada-roseta {
+        top: 78%;
+        right: -45%;
+        opacity: 0.55;
+    }
+    .paginador {
+        flex-wrap: nowrap;
+        gap: 0.6rem;
+    }
+    .paginador .boton {
+        padding: 0 0.75rem;
+    }
+    .dia {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+    }
+    .dia h2 {
+        position: static;
+    }
+}

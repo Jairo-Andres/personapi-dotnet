@@ -20,6 +20,13 @@ public class PersonaController(PersonaService service) : ApiControllerBase
     public async Task<ActionResult<PersonaDto>> Get(long id, CancellationToken ct) =>
         await service.GetAsync(id, ct) is { } dto ? dto : NotFound();
 
+    /// <summary>Una persona con sus teléfonos y estudios.</summary>
+    [HttpGet("{id:long}/ficha")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PersonaFicha>> GetFicha(long id, CancellationToken ct) =>
+        await service.GetFichaAsync(id, ct) is { } ficha ? ficha : NotFound();
+
     /// <summary>Crea una persona.</summary>
     /// <response code="400">Datos inválidos.</response>
     /// <response code="409">Ya hay una persona con esa cédula.</response>

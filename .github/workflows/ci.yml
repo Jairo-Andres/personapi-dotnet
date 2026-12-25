@@ -63,22 +63,59 @@ jobs:
           name: cobertura-${{ matrix.base }}
           path: resultados/**/*.cobertura.xml
 
+  interfaz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: cliente }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cliente/package-lock.json
+      - run: npm ci
+      - run: npm run formato:revisar
+      - run: npm test
+      - run: npm run build
+      - name: Paquetes con vulnerabilidades conocidas
+        run: npm audit --omit=dev
+
   docker:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: Levantar la aplicación con SQL Server
         run: |
-          echo 'MSSQL_SA_PASSWORD=Prueba-CI-2026!' > .env
+          printf 'MSSQL_SA_PASSWORD=Prueba-CI-2026!\nLOGINS_POR_MINUTO=1000\n' > .env
           docker compose up -d --build
       - name: Comprobar que responde y tiene datos
         run: |
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8095/health
           token=$(curl -fsS http://localhost:8095/api/Auth/login -H 'Content-Type: application/json' \
             -d '{"usuario":"lector","clave":"Lector-2026"}' | jq -r .token)
-          curl -fsS http://localhost:8095/api/Persona -H "Authorization: Bearer $token" | jq -e '.total == 3'
+          curl -fsS http://localhost:8095/api/Persona -H "Authorization: Bearer $token" | jq -e '.total == 24'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8095/api/Persona)" = 401
           curl -fsS http://localhost:8095/swagger/v1/swagger.json > /dev/null
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cliente/package-lock.json
+      - name: Recorrer la interfaz en un navegador
+        working-directory: cliente
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+        env:
+          URL_BASE: http://localhost:8095
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recorrido-fallido
+          path: cliente/playwright-report
       - if: failure()
         run: docker compose logs

@@ -1,4 +1,5 @@
 @inject IConfiguration Configuracion
+@inject IWebHostEnvironment Entorno
 @{
     ViewData["Title"] = "Registro de personas";
     ViewData["Ancho"] = true;
@@ -11,7 +12,15 @@
         <h1>Registro de personas</h1>
         <p class="entrada">Cada persona con sus teléfonos y estudios, y quién cambió qué. En la web o desde la API.</p>
         <p class="acciones">
-            <a class="boton" asp-controller="Cuenta" asp-action="Login">Entrar</a>
+            @if (Entorno.HasClienteWeb())
+            {
+                <a class="boton" href="~/app/">Abrir la aplicación</a>
+                <a class="boton boton-claro" asp-controller="Cuenta" asp-action="Login">Versión sin JavaScript</a>
+            }
+            else
+            {
+                <a class="boton" asp-controller="Cuenta" asp-action="Login">Entrar</a>
+            }
             @if (Configuracion.GetValue<bool>("Swagger:Enabled"))
             {
                 <a class="boton boton-claro" href="~/swagger">Ver la API</a>

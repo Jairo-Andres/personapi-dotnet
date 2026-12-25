@@ -20,6 +20,8 @@ flowchart LR
 
 **No genera cargos por la base:** al agotar la cuota se pausa hasta el mes siguiente. Tras un rato sin uso, la primera visita puede tardar uno o dos minutos, porque despiertan la aplicación y la base.
 
+La interfaz Angular se compila en el despliegue y viaja dentro de la misma aplicación: no añade recursos ni costo.
+
 ## Seguridad
 
 - **No hay contraseñas de base de datos.** El servidor SQL solo admite identidades de Entra ID.

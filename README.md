@@ -3,13 +3,21 @@
 [![CI](https://github.com/Jairo-Andres/personapi-dotnet/actions/workflows/ci.yml/badge.svg)](https://github.com/Jairo-Andres/personapi-dotnet/actions/workflows/ci.yml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-1A7F37)](LICENSE)
 
-API REST y páginas web en **ASP.NET Core 10** para gestionar personas, profesiones, estudios y teléfonos, con **Entity Framework Core** y **SQL Server**.
+Aplicación full stack para gestionar personas, profesiones, estudios y teléfonos: interfaz en **Angular 22**, API REST en **ASP.NET Core 10** y datos en **SQL Server** con **Entity Framework Core**.
 
 Empezó como laboratorio universitario de Arquitectura de Software. Después lo retomé como lo haría con un proyecto heredado: ejecutarlo, documentar sus fallos, corregirlos y dejar una prueba para que no vuelvan.
 
-**[Probar la demo](https://personapi-dotnet.azurewebsites.net/PersonaView)** · [API en Swagger](https://personapi-dotnet.azurewebsites.net/swagger) · usuario `lector`, contraseña `Lector-2026`
+**[Probar la demo](https://personapi-dotnet.azurewebsites.net/app/)** · [API en Swagger](https://personapi-dotnet.azurewebsites.net/swagger) · usuario `lector`, contraseña `Lector-2026`
 
 Está en Azure con niveles gratuitos y datos inventados. Si lleva un rato sin uso, la primera carga puede tardar uno o dos minutos.
+
+![Inicio de la aplicación: totales, carnés y gráficos](docs/img/angular-inicio.png)
+
+Cada carné lleva unas líneas de seguridad como las de un documento, dibujadas a partir de la cédula: la misma persona tiene siempre las mismas.
+
+| Lista de personas | En el móvil, modo oscuro |
+|---|---|
+| ![Lista de personas con un carné para cada una](docs/img/angular-personas.png) | ![Ficha de una persona en un teléfono](docs/img/angular-movil.png) |
 
 ## Qué cambió
 
@@ -24,10 +32,8 @@ Está en Azure con niveles gratuitos y datos inventados. Si lleva un rato sin us
 | Sin inicio de sesión | JWT en la API, cookie en la web y dos roles |
 | Listas completas | Paginación y búsqueda |
 | Sin rastro de quién cambió algo | Historial con usuario, fecha y campos editados |
-| Plantilla de Bootstrap con ids en vez de nombres | Diseño propio, adaptado a móvil y modo oscuro |
+| Plantilla de Bootstrap con ids en vez de nombres | Interfaz en Angular con diseño propio, móvil y modo oscuro |
 | Sin pruebas | Pruebas automáticas con SQLite y SQL Server |
-
-![Ficha de una persona con sus teléfonos, estudios y últimos cambios](docs/img/ficha.png)
 
 ![Una persona con teléfonos no se puede borrar y la página explica por qué](docs/img/borrado-rechazado.png)
 
@@ -43,8 +49,18 @@ cd personapi-dotnet
 dotnet run --project personapi-dotnet
 ```
 
-- Páginas web: <http://localhost:5135>
+- Páginas sin JavaScript: <http://localhost:5135>
 - API en Swagger: <http://localhost:5135/swagger>
+
+**La interfaz Angular** se compila aparte, con Node 24 (o 22.22.3 en adelante). Queda en <http://localhost:5135/app/>:
+
+```bash
+cd cliente
+npm ci
+npm run build
+```
+
+Para trabajar en ella, deja la API en marcha y usa `npm start`: se recarga sola en <http://localhost:4200/app/>.
 
 Si ya tenías una copia anterior, borra `personapi-dotnet/personapi.db`: en desarrollo la base no se migra, se vuelve a crear.
 
@@ -72,11 +88,14 @@ Queda en <http://localhost:8095>.
 | Profesiones | `/api/Profesion`, `/api/Profesion/{id}` |
 | Estudios | `/api/Estudio`, `/api/Estudio/{idProf}/{ccPer}` |
 | Teléfonos | `/api/Telefono`, `/api/Telefono/{num}` |
+| Ficha completa de una persona | `/api/Persona/{cc}/ficha` |
 | Historial (solo consulta) | `/api/Cambio` |
+| Totales para los gráficos (solo consulta) | `/api/Resumen` |
+| Sesión del navegador | `/api/Sesion` |
 
 ![Endpoints documentados en Swagger](docs/img/swagger.png)
 
-Salvo el historial, todas admiten `GET`, `POST`, `PUT` y `DELETE`. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
+Las cuatro primeras admiten `GET`, `POST`, `PUT` y `DELETE`. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
 
 Primero se pide un token en `/api/Auth/login`. En Swagger se pega en el botón **Authorize**.
 
@@ -113,7 +132,9 @@ Las migraciones se aplican como un paso del despliegue: ver [Decisiones técnica
 ## Desarrollo
 
 ```bash
-dotnet test                                                        # pruebas
+dotnet test                                                        # pruebas del servidor
+npm test --prefix cliente                                          # pruebas de la interfaz
+npm run e2e --prefix cliente                                       # recorrido en un navegador, con la aplicación en marcha
 dotnet format                                                      # formato
 dotnet tool restore                                                # instala dotnet-ef
 dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambiar el modelo
@@ -131,6 +152,7 @@ dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambia
 
 - Los usuarios se crean por configuración: no hay registro, recuperación de contraseña ni pantalla para administrarlos.
 - Un token sigue siendo válido hasta que caduca (una hora), aunque al usuario se le quite el rol.
+- En la interfaz Angular, los teléfonos y los estudios se gestionan desde la ficha de cada persona. Para buscar un número entre todos hay que usar la versión sin JavaScript.
 - El historial no guarda los valores anteriores, así que no sirve para deshacer un cambio.
 
 ## Licencia

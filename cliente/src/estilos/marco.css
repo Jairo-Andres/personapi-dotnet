@@ -1,0 +1,147 @@
+.saltar {
+    position: absolute;
+    left: 1rem;
+    top: -5rem;
+    z-index: 4;
+    padding: 0.5rem 1rem;
+    background: var(--papel);
+}
+.saltar:focus {
+    top: 0.5rem;
+}
+
+.marco {
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    min-height: 100dvh;
+}
+.menu {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: 1.5rem 1rem;
+    background: var(--negro);
+    color: #ffffff;
+    border-right: 1px solid var(--linea);
+    view-transition-name: menu;
+}
+.menu :focus-visible {
+    outline-color: var(--amarillo);
+}
+.menu a {
+    color: inherit;
+    text-decoration: none;
+}
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 780;
+    letter-spacing: -0.02em;
+}
+.menu nav {
+    display: grid;
+    gap: 0.25rem;
+}
+.menu nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3rem;
+    padding: 0 0.9rem;
+    border-radius: var(--radio);
+    font-weight: 600;
+}
+.menu nav a:hover {
+    background: #262d50;
+}
+.menu nav a.activa {
+    background: var(--amarillo);
+    color: var(--negro);
+}
+.menu-pie {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    padding-left: 0.9rem;
+}
+.menu-pie p {
+    flex: 1;
+    min-width: 0;
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.menu-pie small {
+    display: block;
+    color: #b9c0e0;
+    font-weight: 400;
+}
+
+.marco > main {
+    display: block;
+    width: 100%;
+    max-width: 84rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+.marco > main > :not(router-outlet) {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+}
+.marco > main > * > * {
+    min-width: 0;
+}
+
+@media (max-width: 56rem) {
+    .marco {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+    .menu {
+        flex-direction: row;
+        align-items: center;
+        height: auto;
+        gap: 0;
+        padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+        z-index: 2;
+        border: 0;
+    }
+    .menu-pie {
+        margin: 0 0 0 auto;
+        gap: 0.25rem;
+    }
+    .menu-pie p {
+        text-align: right;
+        padding-right: 0.25rem;
+    }
+    .menu nav {
+        position: fixed;
+        inset: auto 0 0;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom));
+        background: var(--negro);
+        border-top: 1px solid #30375a;
+    }
+    .menu nav a {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.1rem;
+        min-height: 3.4rem;
+        padding: 0;
+        font-size: 0.875rem;
+    }
+    .marco > main {
+        padding-bottom: 7rem;
+    }
+    .avisos {
+        bottom: 5.5rem;
+    }
+}

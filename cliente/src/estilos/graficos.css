@@ -1,0 +1,232 @@
+.serie-1 {
+    --serie: var(--serie-1);
+    --sobre: light-dark(#ffffff, #11152a);
+}
+.serie-2 {
+    --serie: var(--serie-2);
+    --sobre: #11152a;
+}
+.serie-3 {
+    --serie: var(--serie-3);
+    --sobre: light-dark(#ffffff, #11152a);
+}
+.serie-4 {
+    --serie: var(--serie-4);
+    --sobre: #11152a;
+}
+
+.grafico {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    height: 100%;
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    border-radius: 14px;
+    background: var(--papel);
+}
+.grafico details {
+    align-self: end;
+}
+.grafico summary {
+    width: fit-content;
+    padding: 0.35rem 0;
+    color: var(--tenue);
+    cursor: pointer;
+}
+.grafico table {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.grafico :is(th, td) {
+    padding: 0.35rem 0.5rem 0.35rem 0;
+    border-bottom: 1px solid var(--linea);
+    text-align: left;
+}
+.grafico :is(th, td):not(:first-child) {
+    text-align: right;
+}
+
+.barra {
+    display: block;
+    background: var(--serie);
+    transition: filter 0.15s;
+}
+[role='img']:hover > .barra {
+    filter: brightness(1.2);
+}
+
+.leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+}
+.leyenda li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.leyenda li::before {
+    content: '';
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 3px;
+    background: var(--serie);
+}
+
+.piramide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: center;
+}
+.piramide > b {
+    min-width: 4.5rem;
+    text-align: center;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+.piramide-lado {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.1rem;
+    font-weight: 650;
+}
+.piramide-lado .barra {
+    height: 1.35rem;
+    border-radius: 0 4px 4px 0;
+    transform-origin: left;
+    animation: a-lo-ancho 0.7s var(--salida) both;
+}
+.izquierda {
+    justify-content: flex-end;
+}
+.izquierda .barra {
+    border-radius: 4px 0 0 4px;
+    transform-origin: right;
+}
+
+.barras {
+    display: grid;
+    gap: 0.6rem;
+}
+.barras > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+}
+.barras span {
+    flex: 1 0 100%;
+    line-height: 1.4;
+}
+.barras .barra {
+    height: 0.85rem;
+    border-radius: 0 4px 4px 0;
+    transform-origin: left;
+    animation: a-lo-ancho 0.7s var(--salida) both;
+}
+.barras b {
+    line-height: 1.2;
+}
+
+.columnas {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    height: 15rem;
+    margin: 0.75rem 0 1.75rem;
+    padding-left: 2rem;
+}
+.columnas-eje {
+    position: absolute;
+    inset: 0;
+}
+.columnas-eje span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 0;
+    border-top: 1px solid var(--linea);
+    color: var(--tenue);
+    font-size: 0.875rem;
+    line-height: 0;
+    font-variant-numeric: tabular-nums;
+}
+.columna {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+.columna .barra {
+    width: min(1.5rem, 72%);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation: a-lo-alto 0.7s var(--salida) both;
+}
+.columna small {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.segmentos {
+    display: flex;
+    gap: 2px;
+}
+.segmentos > div {
+    flex-basis: 0;
+    min-width: 0.5rem;
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border-radius: 4px;
+    background: var(--serie);
+    color: var(--sobre);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.75rem;
+    white-space: nowrap;
+}
+
+@keyframes a-lo-ancho {
+    from {
+        transform: scaleX(0);
+    }
+}
+@keyframes a-lo-alto {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+.nota-flotante {
+    position: fixed;
+    z-index: 6;
+    display: grid;
+    translate: -50% 0;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid #8c94bd;
+    border-radius: var(--radio);
+    background: var(--negro);
+    color: #ffffff;
+    line-height: 1.35;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.nota-flotante span {
+    color: #c8cdea;
+    font-size: 0.9375rem;
+}
+
+@media (max-width: 40rem) {
+    .columna:nth-child(odd) small {
+        display: none;
+    }
+}

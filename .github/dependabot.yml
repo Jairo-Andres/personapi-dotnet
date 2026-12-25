@@ -11,6 +11,18 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: dotnet-ef
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /cliente
+    schedule: { interval: monthly }
+    groups:
+      angular: { patterns: ["@angular/*", "typescript"] }
+      herramientas: { patterns: ["*"], exclude-patterns: ["@angular/*", "typescript"] }
+    ignore:
+      # Cada versión de Angular admite solo ciertas versiones de TypeScript, y sube con «ng update».
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

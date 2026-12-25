@@ -39,7 +39,11 @@ public class AuthTests(AppFixture app) : AppTest(app)
     [Fact]
     public void Toda_ruta_que_escribe_exige_el_rol_Editor()
     {
-        string[] publicas = ["AuthController.Login", "CuentaController.Login", "CuentaController.Logout"];
+        string[] publicas =
+        [
+            "AuthController.Login", "CuentaController.Login", "CuentaController.Logout",
+            "SesionController.Login", "SesionController.Logout",
+        ];
         var sinProteger = App.Services.GetServices<EndpointDataSource>()
             .SelectMany(source => source.Endpoints)
             .Where(e => e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods is { } methods

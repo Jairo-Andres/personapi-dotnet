@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Net.Http.Headers;
 using personapi_dotnet.Data;
 
 namespace personapi_dotnet.Auth;
@@ -12,6 +13,7 @@ namespace personapi_dotnet.Auth;
 public static class AuthSetup
 {
     public const string LoginRateLimit = "login";
+    public const string SessionCookie = "personapi.sesion";
     private const string ByPath = "SegunRuta";
 
     public static void AddAuth(this WebApplicationBuilder builder)
@@ -44,11 +46,11 @@ public static class AuthSetup
             .AddEntityFrameworkStores<PersonaDbContext>()
             .AddSignInManager();
 
-        // La API solo acepta tokens y las páginas solo cookies. Si la API aceptara la cookie,
-        // otra web podría usar la sesión del navegador para llamarla (CSRF).
+        // Las páginas usan la cookie. La API acepta un token o, para la interfaz Angular, la misma cookie;
+        // en ese caso ApiAntiforgery exige además el token CSRF en todo lo que escribe.
         var authentication = builder.Services.AddAuthentication(ByPath)
             .AddPolicyScheme(ByPath, null, policy => policy.ForwardDefaultSelector = context =>
-                context.Request.Path.StartsWithSegments("/api")
+                context.Request.Path.StartsWithSegments("/api") && !UsesCookie(context.Request)
                     ? JwtBearerDefaults.AuthenticationScheme
                     : IdentityConstants.ApplicationScheme)
             .AddJwtBearer(jwt =>
@@ -67,8 +69,10 @@ public static class AuthSetup
             });
         authentication.AddIdentityCookies();
 
+        builder.Services.AddAntiforgery(antiforgery => antiforgery.HeaderName = ApiAntiforgery.HeaderName);
         builder.Services.ConfigureApplicationCookie(cookie =>
         {
+            cookie.Cookie.Name = SessionCookie;
             cookie.LoginPath = "/Cuenta/Login";
             cookie.AccessDeniedPath = "/Cuenta/Denegado";
             cookie.ExpireTimeSpan = TimeSpan.FromHours(8);
@@ -90,6 +94,10 @@ public static class AuthSetup
                 }));
         });
     }
+
+    /// <summary>Si llega un token manda el token, aunque el navegador envíe también la cookie.</summary>
+    private static bool UsesCookie(HttpRequest request) =>
+        !request.Headers.ContainsKey(HeaderNames.Authorization) && request.Cookies.ContainsKey(SessionCookie);
 
     /// <summary>Crea los roles y los usuarios configurados que falten. No cambia los que ya existen.</summary>
     public static async Task InitializeUsersAsync(this WebApplication app)
