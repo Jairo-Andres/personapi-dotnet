@@ -1,0 +1,9 @@
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-auto">
+        <input type="search" name="buscar" value="@Context.Request.Query["buscar"]" maxlength="100"
+               class="form-control" placeholder="Buscar" aria-label="Buscar" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </div>
+</form>

@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using personapi_dotnet.Models;
 
 namespace personapi_dotnet.Controllers.Web;
 
+[AllowAnonymous]
 public class HomeController : Controller
 {
     [HttpGet]

@@ -1,0 +1,19 @@
+@model dynamic
+@{
+    int pagina = Model.Pagina;
+    int paginas = Model.Paginas;
+    int total = Model.Total;
+    string? buscar = Context.Request.Query["buscar"];
+}
+
+<nav class="d-flex align-items-center gap-3" aria-label="Páginas">
+    @if (pagina > 1)
+    {
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-buscar="@buscar" asp-route-pagina="@(Math.Min(pagina - 1, Math.Max(paginas, 1)))">Anterior</a>
+    }
+    <span>@(total == 0 ? "Sin resultados" : $"Página {pagina} de {paginas} · {total} en total")</span>
+    @if (pagina < paginas)
+    {
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-buscar="@buscar" asp-route-pagina="@(pagina + 1)">Siguiente</a>
+    }
+</nav>

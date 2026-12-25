@@ -7,9 +7,17 @@ namespace personapi_dotnet.Services;
 
 public class EstudioService(PersonaDbContext db)
 {
-    public async Task<IReadOnlyList<EstudioDto>> ListAsync(CancellationToken ct) =>
-        (await db.Estudios.AsNoTracking().OrderBy(e => e.CcPer).ThenBy(e => e.IdProf).ToListAsync(ct))
-            .ConvertAll(EstudioDto.From);
+    public Task<PagedResult<EstudioDto>> ListAsync(ListQuery query, CancellationToken ct)
+    {
+        IQueryable<Estudio> rows = db.Estudios;
+        if (query.LikePattern() is { } like)
+        {
+            rows = rows.Where(e => EF.Functions.Like(e.CcPer.ToString(), like, Paging.Escape)
+                || EF.Functions.Like(e.Univer!, like, Paging.Escape));
+        }
+
+        return rows.OrderBy(e => e.CcPer).ThenBy(e => e.IdProf).ToPageAsync(query, EstudioDto.From, ct);
+    }
 
     public async Task<EstudioDto?> GetAsync(int idProf, long ccPer, CancellationToken ct) =>
         await db.Estudios.FindAsync([idProf, ccPer], ct) is { } estudio ? EstudioDto.From(estudio) : null;

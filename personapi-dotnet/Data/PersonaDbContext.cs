@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using personapi_dotnet.Models.Entities;
 
 namespace personapi_dotnet.Data;
 
-public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : DbContext(options)
+public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : IdentityDbContext<IdentityUser>(options)
 {
     public DbSet<Estudio> Estudios => Set<Estudio>();
     public DbSet<Persona> Personas => Set<Persona>();
@@ -13,6 +15,8 @@ public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : DbCo
     // Los nombres de claves y restricciones son los del esquema original: cambiarlos obligaría a recrearlas.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<Persona>(entity =>
         {
             entity.ToTable("persona");
