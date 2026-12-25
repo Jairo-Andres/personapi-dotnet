@@ -24,7 +24,7 @@ flowchart TD
 | `Services/` | Reglas: duplicados, referencias y qué se puede borrar |
 | `Data/` | Modelo de EF Core, historial de cambios, elección de proveedor y datos de ejemplo |
 | `Views/`, `wwwroot/` | Páginas y estilos propios, sin JavaScript |
-| `Infrastructure/` | Errores no previstos, cabeceras, formato de los datos y comprobación de salud |
+| `Infrastructure/` | Errores no previstos, cabeceras, telemetría, formato de los datos y comprobación de salud |
 | `Migrations/` | Esquema de SQL Server |
 
 Los controladores no consultan la base de datos y los servicios no conocen HTTP. Por eso una regla nueva se escribe una vez y vale para la API y para la web.
@@ -121,6 +121,8 @@ Los errores siguen el [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457).
 | `Auth:TokenMinutes` | `60` | `60` |
 | `Auth:LoginsPerMinute` | `10` | `10` |
 | `Auth:Users` | Vacío | `lector` y `editor` |
+| `Auth:LoginHint` | Vacío | Usuarios de ejemplo |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Opcional; activa la telemetría | Sin definir |
 | `Swagger:Enabled` | `false` | `true` |
 
 En variables de entorno, `:` se escribe `__`. Si falta la cadena de conexión, la clave es corta o el proveedor no es válido, la aplicación no arranca.

@@ -103,3 +103,11 @@ Guarda qué campos cambiaron, pero no sus valores. Copiarlos conservaría datos 
 Las páginas cargaban Bootstrap y jQuery, unos 8 MB en el repositorio, para un menú desplegable y unos botones. Ahora hay una hoja de estilos y una tipografía servida desde el propio sitio. Las listas pasan de tabla a tarjetas en el móvil y los colores siguen el modo claro u oscuro del sistema.
 
 **Coste:** la validación completa la hace el servidor; el navegador solo comprueba lo básico, como los campos obligatorios. Un componente complejo habría que escribirlo.
+
+## 17. Telemetría sin datos personales
+
+OpenTelemetry envía trazas, métricas y registros a Application Insights cuando existe `APPLICATIONINSIGHTS_CONNECTION_STRING`. Sin ella no se activa nada.
+
+La dirección de una persona lleva su cédula. Por eso se envía la plantilla de la ruta, `/api/Persona/{id}`, y nunca la dirección real ni los parámetros. Una prueba lo comprueba sobre lo que saldría del proceso.
+
+**Coste:** en las trazas se ve qué operación falló, pero no sobre qué registro. Si la base de datos rechaza una clave repetida por dos peticiones simultáneas, su mensaje de error puede incluir esa clave.

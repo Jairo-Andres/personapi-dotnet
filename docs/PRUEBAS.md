@@ -10,10 +10,11 @@ Las pruebas arrancan la aplicación completa y la usan por HTTP contra una base 
 | `WebTests` | Páginas, formularios con y sin token CSRF y mensajes al usuario |
 | `AuthTests` | Tokens, roles, bloqueo de cuentas, límite de intentos y que toda escritura exija el rol Editor |
 | `HistorialTests` | Quién, qué y cuándo; que no se guarden valores ni operaciones fallidas |
+| `TelemetriaTests` | Que ninguna cédula salga hacia Application Insights |
 | `ListasTests` | Páginas completas y sin repetidos, y búsqueda con comodines de SQL |
 | `InfraestructuraTests` | Migraciones al día, cabeceras de seguridad, actualización de una base de 2024, salud, errores inesperados y configuración inválida |
 
-Son 138 casos y tardan unos 40 segundos en una tablet. Uno necesita SQL Server y se omite con SQLite.
+Son 142 casos y tardan unos 40 segundos en una tablet. Uno necesita SQL Server y se omite con SQLite.
 
 ## Ejecutarlas
 
@@ -27,7 +28,7 @@ Usan SQLite. Para SQL Server, define la conexión; cada ejecución crea su propi
 PRUEBAS_SQLSERVER="Server=localhost;User Id=sa;Password=...;TrustServerCertificate=True" dotnet test
 ```
 
-En Ubuntu dentro de proot (Termux), `dotnet test` no encuentra el ejecutable. Ahí se usa:
+También se puede ejecutar el proyecto directamente. Es lo que funciona en Ubuntu dentro de proot (Termux):
 
 ```bash
 dotnet run --project personapi-dotnet.Tests
