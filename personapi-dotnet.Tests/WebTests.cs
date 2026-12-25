@@ -108,6 +108,105 @@ public partial class WebTests(AppFixture app) : AppTest(app)
         Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync("/api/Persona/100")).StatusCode);
     }
 
+    public static TheoryData<string, string, Dictionary<string, string>, string, string, string> Formularios => new()
+    {
+        {
+            "ProfesionView", "/1", new() { ["Id"] = "1", ["Nom"] = "Derecho", ["Des"] = "Leyes" },
+            "Nom", "Historia", "Profesion"
+        },
+        {
+            "TelefonoView", "?num=3007654321", new() { ["Num"] = "3007654321", ["Oper"] = "Claro", ["Duenio"] = "100" },
+            "Oper", "Tigo", "Telefono"
+        },
+        {
+            "EstudioView", "?idProf=2&ccPer=100",
+            new() { ["IdProf"] = "2", ["CcPer"] = "100", ["Univer"] = "Javeriana", ["Fecha"] = "2024-06-30" },
+            "Univer", "Nacional", "Estudio"
+        },
+    };
+
+    /// <summary>El recorrido completo de cada formulario, tal como lo hace un navegador sin JavaScript.</summary>
+    [Theory]
+    [MemberData(nameof(Formularios))]
+    public async Task Cada_formulario_crea_edita_y_elimina(
+        string controlador, string clave, Dictionary<string, string> campos, string campo, string valor, string recurso)
+    {
+        await Client.CrearAsync("Persona", Datos.Persona());
+        if (controlador == "EstudioView")
+        {
+            await Client.CrearAsync("Profesion", Datos.Profesion(2));
+        }
+
+        async Task GuardaAsync(string url, Dictionary<string, string> datos)
+        {
+            var response = await EnviarAsync(url, datos);
+            Assert.Equal($"/{controlador}", response.Headers.Location?.OriginalString);
+        }
+
+        await GuardaAsync($"/{controlador}/Create", new(campos));
+        await GuardaAsync($"/{controlador}/Edit{clave}", new(campos) { [campo] = valor });
+        Assert.Contains(valor, await Client.GetStringAsync($"/api/{recurso}"));
+
+        // Repetir la clave se explica en el formulario.
+        var repetido = await EnviarAsync($"/{controlador}/Create", new(campos));
+        Assert.Equal(HttpStatusCode.OK, repetido.StatusCode);
+        Assert.Contains("ya ", await HtmlAsync(repetido), StringComparison.OrdinalIgnoreCase);
+
+        await GuardaAsync($"/{controlador}/Delete{clave}", new(campos));
+        Assert.DoesNotContain(valor, await Client.GetStringAsync($"/api/{recurso}"));
+    }
+
+    [Theory]
+    [InlineData("ProfesionView", "Nom", "El nombre es obligatorio.")]
+    [InlineData("TelefonoView", "Oper", "El operador es obligatorio.")]
+    [InlineData("EstudioView", "CcPer", "La cédula debe ser un número positivo de hasta 10 dígitos.")]
+    public async Task Un_campo_sin_llenar_se_explica_al_crear_y_al_editar(string controlador, string campo, string mensaje)
+    {
+        foreach (var accion in new[] { "Create", "Edit" })
+        {
+            var response = await EnviarAsync(
+                $"/{controlador}/Create", new() { [campo] = "" }, accion: $"/{controlador}/{accion}");
+            Assert.Contains(mensaje, await HtmlAsync(response));
+        }
+    }
+
+    [Theory]
+    [InlineData("ProfesionView")]
+    [InlineData("TelefonoView")]
+    [InlineData("EstudioView")]
+    [InlineData("PersonaView")]
+    public async Task Eliminar_algo_que_ya_no_existe_muestra_un_404(string controlador)
+    {
+        var response = await EnviarAsync(
+            $"/{controlador}/Create", new() { ["num"] = "3000000000", ["idProf"] = "9", ["ccPer"] = "9", ["id"] = "9" },
+            accion: $"/{controlador}/Delete");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Editar_algo_que_otro_cambio_avisa_y_no_lo_pisa()
+    {
+        await Client.CrearAsync("Persona", Datos.Persona());
+        Assert.Contains("name=\"Version\" value=\"0\"", await Client.GetStringAsync("/PersonaView/Edit/100"));
+        (await Client.PutAsJsonAsync("/api/Persona/100", new PersonaDto { Cc = 100, Nombre = "Eva", Apellido = "Rojas", Genero = "F" }))
+            .EnsureSuccessStatusCode();
+
+        var response = await EnviarAsync("/PersonaView/Edit/100", new(FormularioPersona()) { ["Version"] = "0" });
+
+        Assert.Contains("Alguien cambió estos datos mientras los editabas.", await HtmlAsync(response));
+        Assert.Equal("Eva", (await Client.GetFromJsonAsync<PersonaDto>("/api/Persona/100"))!.Nombre);
+    }
+
+    [Fact]
+    public async Task La_pagina_de_acceso_denegado_lo_explica()
+    {
+        var response = await Client.GetAsync("/Cuenta/Denegado");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Contains("<h1>", await HtmlAsync(response));
+    }
+
     [Fact]
     public async Task Un_dato_invalido_se_explica_en_el_formulario()
     {

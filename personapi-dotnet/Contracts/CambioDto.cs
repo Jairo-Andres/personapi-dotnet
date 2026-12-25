@@ -7,7 +7,7 @@ namespace personapi_dotnet.Contracts;
 /// <param name="Fecha">Cuándo ocurrió, en UTC.</param>
 /// <param name="Usuario">Quién lo hizo.</param>
 /// <param name="Accion">Creación, Edición o Eliminación.</param>
-/// <param name="Entidad">Persona, Profesion, Estudio o Telefono.</param>
+/// <param name="Entidad">Persona, Profesion, Estudio, Telefono o, solo para administradores, Usuario.</param>
 /// <param name="Clave">Clave del registro, como en la ruta de la API.</param>
 /// <param name="Campos">Campos editados. No incluye sus valores.</param>
 public record CambioDto(

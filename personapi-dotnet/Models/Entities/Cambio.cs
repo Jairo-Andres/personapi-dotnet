@@ -7,6 +7,9 @@ public class Cambio
     public const string Edicion = "Edición";
     public const string Eliminacion = "Eliminación";
 
+    /// <summary>Valor de <see cref="Entidad"/> para las cuentas de usuario.</summary>
+    public const string Usuarios = "Usuario";
+
     public long Id { get; set; }
 
     /// <summary>En UTC.</summary>

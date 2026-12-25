@@ -61,10 +61,10 @@ import { Icono } from './icono';
                                         }
                                         @default {
                                             <input
-                                                autocomplete="off"
+                                                [attr.autocomplete]="campo.autocompletar ?? 'off'"
                                                 [id]="'campo-' + campo.clave"
                                                 [formControlName]="campo.clave"
-                                                [type]="campo.tipo === 'fecha' ? 'date' : 'text'"
+                                                [type]="tipos[campo.tipo ?? 'texto'] ?? 'text'"
                                                 [readOnly]="campo.fijo"
                                                 [attr.inputmode]="campo.tipo === 'numero' ? 'numeric' : null"
                                                 [attr.aria-describedby]="descripcion(campo)"
@@ -106,6 +106,7 @@ export class Ventana {
     protected readonly esFormulario = computed(() => this.dialogos.abierto()?.tipo === 'formulario');
     protected readonly fallo = signal<Fallo | null>(null);
     protected readonly enviando = signal(false);
+    protected readonly tipos: Partial<Record<string, string>> = { fecha: 'date', clave: 'password' };
     private readonly intentado = signal(false);
 
     protected readonly grupo = computed(() => {
@@ -181,7 +182,8 @@ export class Ventana {
         return Object.fromEntries(
             campos.map((campo) => {
                 const valor = valores[campo.clave];
-                const limpio = typeof valor === 'string' ? valor.trim() : valor;
+                // Los espacios de una contraseña forman parte de ella.
+                const limpio = typeof valor === 'string' && campo.tipo !== 'clave' ? valor.trim() : valor;
                 if (limpio === '' || limpio === null || limpio === undefined) {
                     return [campo.clave, null];
                 }

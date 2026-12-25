@@ -76,15 +76,17 @@ El navegador envía esa cookie solo, y otra web podría aprovecharlo. Por eso, c
 
 ## 12. Cerrado por defecto
 
-Una ruta nueva exige sesión aunque nadie lo indique. Para escribir hace falta el rol Editor, y una prueba recorre todas las rutas y falla si alguna no lo pide.
+Una ruta nueva exige sesión aunque nadie lo indique. Para escribir hace falta el rol Editor o Administrador, y una prueba recorre todas las rutas y falla si alguna no lo pide.
 
 **Coste:** lo público hay que marcarlo a mano con `[AllowAnonymous]`.
 
 ## 13. Tokens de una hora, sin renovación
 
-Un token no se puede anular antes de que caduque. Una hora limita el daño si se filtra y evita guardar tokens de renovación, que habría que proteger y revocar.
+Una hora limita el daño si un token se filtra y evita guardar tokens de renovación, que habría que proteger y revocar.
 
-**Coste:** el cliente vuelve a iniciar sesión cada hora, y quitar un rol tarda hasta una hora en notarse en la API.
+Cada token lleva un resumen del sello de seguridad de la cuenta, que cambia con la contraseña y con el rol. La API lo compara en cada petición: un token anterior deja de valer enseguida, sin esperar a que caduque.
+
+**Coste:** una consulta más por petición con token, y el cliente vuelve a iniciar sesión cada hora.
 
 ## 14. Páginas numeradas
 
@@ -124,7 +126,7 @@ Se eligió Angular porque trae formularios, rutas y protección CSRF, y es una p
 
 ## 19. Las páginas Razor se quedan
 
-Funcionan sin JavaScript y usan los mismos servicios, así que las reglas no se duplican. También permiten buscar un teléfono o un estudio entre todos.
+Funcionan sin JavaScript y usan los mismos servicios, así que las reglas no se duplican. También permiten buscar un estudio entre todos.
 
 **Coste:** son dos interfaces que mantener. Si nadie las usara, serían lo primero que quitar.
 
@@ -133,3 +135,23 @@ Funcionan sin JavaScript y usan los mismos servicios, así que las reglas no se 
 Lo habitual es que cada componente lleve los suyos, pero Angular los inserta en la página al vuelo y la CSP solo admite estilos de archivos propios. Permitirlos obligaría a aflojarla o a generar un valor distinto en cada respuesta.
 
 **Coste:** los nombres de clase son comunes a toda la interfaz y hay que evitar que choquen.
+
+## 21. Si dos personas editan lo mismo, la segunda se entera
+
+Antes ganaba la última en guardar y la otra perdía sus cambios sin saberlo. Ahora cada registro tiene un número de versión que sube al editarlo. Quien edita devuelve la que leyó: si ya no es la actual, recibe un 409 y ve los datos nuevos. Si las dos guardan en el mismo instante, lo detecta la base de datos.
+
+Es un número y no el `rowversion` de SQL Server porque también debe funcionar en SQLite. Va en el cuerpo y no en una cabecera `ETag`, porque la ficha devuelve varios registros en una respuesta.
+
+**Coste:** quien no envíe la versión sigue guardando sin comprobar. Se dejó así para no romper a los clientes que ya usan la API.
+
+## 22. Una cuenta con contraseña pública no se bloquea
+
+Bloquear la cuenta tras cinco fallos protege una contraseña secreta. La de la demo es pública: ahí el bloqueo solo servía para que cualquiera dejara a los demás sin entrar. Se marca como compartida en la configuración; no se bloquea y nadie puede cambiarle la contraseña ni el rol.
+
+**Coste:** solo queda el límite de intentos por dirección IP.
+
+## 23. Se comprimen los archivos, pero no las páginas
+
+La interfaz viaja en menos de un tercio de su tamaño. Las páginas y la API quedan sin comprimir: si una respuesta HTTPS mezcla un secreto con texto del visitante, su tamaño comprimido permite adivinar el secreto (ataque BREACH), y las páginas llevan el token CSRF.
+
+**Coste:** las listas de la API ocupan algo más.

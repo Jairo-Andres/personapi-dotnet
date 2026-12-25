@@ -22,6 +22,9 @@ public class AuthOptions
     /// <summary>Usuarios que se crean al arrancar si no existen.</summary>
     public List<SeedUser> Users { get; set; } = [];
 
+    public SeedUser? FindSeed(string name) =>
+        Users.Find(u => string.Equals(u.Name, name, StringComparison.OrdinalIgnoreCase));
+
     public byte[] KeyBytes => Encoding.UTF8.GetBytes(JwtKey);
 
     public class SeedUser
@@ -29,5 +32,11 @@ public class AuthOptions
         public string Name { get; set; } = "";
         public string Password { get; set; } = "";
         public string Role { get; set; } = Roles.Lector;
+
+        /// <summary>
+        /// La contraseña es pública, como en una demo. No se bloquea por intentos fallidos, porque cualquiera
+        /// podría dejar a los demás sin entrar, y nadie puede cambiarla.
+        /// </summary>
+        public bool Shared { get; set; }
     }
 }

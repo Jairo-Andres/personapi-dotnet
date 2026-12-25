@@ -27,6 +27,12 @@ public class EstudioDto
     [StringLength(50, ErrorMessage = "La universidad admite hasta {1} caracteres.")]
     public string? Univer { get; set; }
 
+    /// <summary>
+    /// Al editar, la versión que se leyó: si alguien cambió el registro después, se rechaza con un 409.
+    /// Sin ella se guarda sin comprobarlo.
+    /// </summary>
+    public int? Version { get; set; }
+
     /// <summary>Nombre de la profesión. Solo aparece al consultar.</summary>
     public string? Profesion { get; internal init; }
 
@@ -39,6 +45,7 @@ public class EstudioDto
         CcPer = e.CcPer,
         Fecha = e.Fecha,
         Univer = e.Univer,
+        Version = e.Version,
         Profesion = e.IdProfNavigation?.Nom,
         Persona = e.CcPerNavigation?.NombreCompleto,
     };

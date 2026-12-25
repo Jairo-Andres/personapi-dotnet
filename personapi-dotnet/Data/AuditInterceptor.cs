@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -7,7 +8,8 @@ namespace personapi_dotnet.Data;
 
 /// <summary>
 /// Anota cada cambio en la misma transacción que lo guarda: o quedan los dos o ninguno.
-/// Está aquí y no en los servicios para que una operación nueva no pueda olvidarlo.
+/// Está aquí y no en los servicios para que una operación nueva no pueda olvidarlo. Por lo mismo sube aquí
+/// la versión de lo que se edita.
 /// </summary>
 public class AuditInterceptor(IHttpContextAccessor http, TimeProvider time) : SaveChangesInterceptor
 {
@@ -31,6 +33,11 @@ public class AuditInterceptor(IHttpContextAccessor http, TimeProvider time) : Sa
         {
             db!.AddRange(changes);
         }
+
+        foreach (var entry in db?.ChangeTracker.Entries<IVersionado>().Where(e => e.State == EntityState.Modified) ?? [])
+        {
+            entry.Entity.Version++;
+        }
     }
 
     private Cambio? ToCambio(EntityEntry entry)
@@ -50,6 +57,8 @@ public class AuditInterceptor(IHttpContextAccessor http, TimeProvider time) : Sa
             Profesion p => p.Id.ToString(),
             Estudio e => $"{e.IdProf}/{e.CcPer}",
             Telefono t => t.Num,
+            // Identity también actualiza al usuario cuando falla una entrada; aquí solo cuenta su contraseña.
+            IdentityUser u when entry.State != EntityState.Modified || IsPasswordChange(entry) => u.UserName,
             _ => null,
         };
 
@@ -60,11 +69,15 @@ public class AuditInterceptor(IHttpContextAccessor http, TimeProvider time) : Sa
                 Fecha = time.GetUtcNow().UtcDateTime,
                 Usuario = http.HttpContext?.User.Identity?.Name ?? "sistema",
                 Accion = action,
-                Entidad = entry.Metadata.ClrType.Name,
+                Entidad = entry.Entity is IdentityUser ? Cambio.Usuarios : entry.Metadata.ClrType.Name,
                 Clave = key,
-                Campos = entry.State == EntityState.Modified
-                    ? string.Join(",", entry.Properties.Where(p => p.IsModified).Select(p => p.Metadata.Name))
-                    : null,
+                Campos = entry.State != EntityState.Modified ? null
+                    : entry.Entity is IdentityUser ? "Contraseña"
+                    : string.Join(",", entry.Properties.Where(p => p.IsModified).Select(p => p.Metadata.Name)),
             };
     }
+
+    // Identity marca todos los campos como modificados: hay que comparar los valores.
+    private static bool IsPasswordChange(EntityEntry entry) =>
+        entry.Property(nameof(IdentityUser.PasswordHash)) is var hash && !Equals(hash.OriginalValue, hash.CurrentValue);
 }

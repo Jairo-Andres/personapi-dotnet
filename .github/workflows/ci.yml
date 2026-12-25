@@ -104,11 +104,11 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: cliente/package-lock.json
-      - name: Recorrer la interfaz en un navegador
+      - name: Recorrer la interfaz en Chromium, Firefox y Safari
         working-directory: cliente
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
           npm run e2e
         env:
           URL_BASE: http://localhost:8095

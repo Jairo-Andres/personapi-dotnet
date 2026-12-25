@@ -45,11 +45,13 @@ public class PersonaController(PersonaService service) : ApiControllerBase
 
     /// <summary>Reemplaza los datos de una persona.</summary>
     /// <response code="400">Datos inválidos, o el identificador no coincide con el de la URL.</response>
+    /// <response code="409">Alguien lo cambió después de la versión enviada.</response>
     [HttpPut("{id:long}")]
     [Authorize(Roles = Roles.Editor)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> Update(long id, PersonaDto dto, CancellationToken ct)
     {
         if (id != dto.Cc)

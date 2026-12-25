@@ -14,6 +14,7 @@ public class ProfesionApiTests(AppFixture app) : AppTest(app)
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.PutAsJsonAsync("/api/Profesion/1", cambio)).StatusCode);
 
+        cambio.Version = 1;
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<ProfesionDto>("/api/Profesion/1"));
         Assert.Single((await Client.GetFromJsonAsync<PagedResult<ProfesionDto>>("/api/Profesion"))!.Items);
     }

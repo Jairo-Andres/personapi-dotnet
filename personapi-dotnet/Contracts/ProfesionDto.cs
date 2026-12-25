@@ -21,7 +21,13 @@ public class ProfesionDto
     [Display(Name = "Descripción")]
     public string? Des { get; set; }
 
-    internal static ProfesionDto From(Profesion p) => new() { Id = p.Id, Nom = p.Nom, Des = p.Des };
+    /// <summary>
+    /// Al editar, la versión que se leyó: si alguien cambió el registro después, se rechaza con un 409.
+    /// Sin ella se guarda sin comprobarlo.
+    /// </summary>
+    public int? Version { get; set; }
+
+    internal static ProfesionDto From(Profesion p) => new() { Id = p.Id, Nom = p.Nom, Des = p.Des, Version = p.Version };
 
     internal void CopyTo(Profesion p) => (p.Nom, p.Des) = (Nom, Des);
 }

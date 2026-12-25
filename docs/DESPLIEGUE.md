@@ -22,6 +22,8 @@ flowchart LR
 
 La interfaz Angular se compila en el despliegue y viaja dentro de la misma aplicación: no añade recursos ni costo.
 
+El nivel gratuito no permite preparar la versión nueva aparte: durante la publicación, la demo puede dar errores cerca de un minuto.
+
 ## Seguridad
 
 - **No hay contraseñas de base de datos.** El servidor SQL solo admite identidades de Entra ID.
@@ -39,7 +41,8 @@ az deployment group create -g personapi-demo -f infra/main.bicep -p \
   sqlAdminLogin="$(az ad signed-in-user show --query userPrincipalName -o tsv)" \
   sqlAdminObjectId="$(az ad signed-in-user show --query id -o tsv)" \
   jwtKey="$(openssl rand -base64 48)" \
-  editorPassword='<elige una>'
+  editorPassword='<elige una>' \
+  adminPassword='<elige otra>'
 ```
 
 Después:
@@ -48,7 +51,7 @@ Después:
 2. En GitHub, en *Settings → Secrets and variables → Actions → Variables*, define `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_APP_NAME`, `AZURE_APP_URL` y `AZURE_SQL_SERVER`. Son identificadores, no secretos.
 3. Lanza el flujo **Desplegar en Azure**. A partir de ahí se ejecuta solo cuando la CI de `main` termina bien.
 
-Volver a desplegar la infraestructura con otra `jwtKey` cierra las sesiones de la API. Cambiar `editorPassword` no modifica un usuario que ya existe.
+Volver a desplegar la infraestructura con otra `jwtKey` cierra las sesiones de la API. Cambiar `editorPassword` o `adminPassword` no modifica un usuario que ya existe: su contraseña se cambia en «Mi cuenta».
 
 ## Ver qué pasa
 

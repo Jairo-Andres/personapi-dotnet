@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -8,6 +10,18 @@ namespace personapi_dotnet.Auth;
 
 public class TokenService(AuthOptions options, TimeProvider clock)
 {
+    private const string StampClaim = "sello";
+
+    /// <summary>
+    /// Identity cambia el sello del usuario con su contraseña y aquí también con su rol: un token
+    /// anterior deja de valer enseguida, sin esperar a que caduque.
+    /// </summary>
+    public static bool IsCurrent(ClaimsPrincipal principal, IdentityUser user) =>
+        principal.FindFirstValue(StampClaim) == StampHash(user);
+
+    private static string StampHash(IdentityUser user) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(user.SecurityStamp ?? "")));
+
     public TokenDto Create(IdentityUser user, IEnumerable<string> roles)
     {
         var now = clock.GetUtcNow();
@@ -23,6 +37,7 @@ public class TokenService(AuthOptions options, TimeProvider clock)
             [
                 new(JwtRegisteredClaimNames.Sub, user.Id),
                 new(JwtRegisteredClaimNames.Name, user.UserName!),
+                new(StampClaim, StampHash(user)),
                 .. roles.Select(role => new Claim("role", role)),
             ]),
             SigningCredentials = new SigningCredentials(

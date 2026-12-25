@@ -33,12 +33,27 @@ import { Ventana } from './piezas/ventana';
                         <app-icono [nombre]="s.icono" /> {{ s.texto }}
                     </a>
                 }
+                @if (sesion.administra()) {
+                    <a
+                        class="solo-ancho"
+                        routerLink="/usuarios"
+                        routerLinkActive="activa"
+                        ariaCurrentWhenActive="page"
+                    >
+                        <app-icono nombre="usuarios" /> Usuarios
+                    </a>
+                }
             </nav>
             <div class="menu-pie">
-                <p>
+                <a
+                    class="menu-cuenta"
+                    routerLink="/cuenta"
+                    ariaCurrentWhenActive="page"
+                    routerLinkActive="activa"
+                >
                     {{ sesion.usuario() }}
-                    <small>{{ sesion.puedeEditar() ? 'Editor' : 'Solo consulta' }}</small>
-                </p>
+                    <small>Mi cuenta</small>
+                </a>
                 <button
                     type="button"
                     class="redondo"
@@ -66,6 +81,7 @@ export class Marco {
         { ruta: '/', texto: 'Inicio', icono: 'inicio' },
         { ruta: '/personas', texto: 'Personas', icono: 'personas' },
         { ruta: '/profesiones', texto: 'Profesiones', icono: 'profesiones' },
+        { ruta: '/telefonos', texto: 'Teléfonos', icono: 'telefono' },
         { ruta: '/historial', texto: 'Historial', icono: 'historial' },
     ];
 

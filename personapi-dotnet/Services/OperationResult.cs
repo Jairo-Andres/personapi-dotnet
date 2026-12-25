@@ -8,8 +8,11 @@ public enum OperationStatus
     /// <summary>La operación choca con datos que ya existen.</summary>
     Conflict,
 
-    /// <summary>Se apunta a una persona o profesión que no existe.</summary>
-    InvalidReference,
+    /// <summary>Un campo no vale: apunta a algo que no existe o no cumple una regla que depende de los datos.</summary>
+    InvalidField,
+
+    /// <summary>Alguien cambió el registro después de leerlo.</summary>
+    Stale,
 }
 
 /// <summary>
@@ -24,8 +27,11 @@ public sealed record OperationResult(OperationStatus Status, string Field = "", 
     public static readonly OperationResult Ok = new(OperationStatus.Ok);
     public static readonly OperationResult NotFound = new(OperationStatus.NotFound);
 
+    public static readonly OperationResult Stale = new(
+        OperationStatus.Stale, "", "Alguien cambió estos datos mientras los editabas. Vuelve a abrirlos para ver los actuales.");
+
     public static OperationResult Conflict(string field, string message) => new(OperationStatus.Conflict, field, message);
 
-    public static OperationResult InvalidReference(string field, string message) =>
-        new(OperationStatus.InvalidReference, field, message);
+    public static OperationResult InvalidField(string field, string message) =>
+        new(OperationStatus.InvalidField, field, message);
 }

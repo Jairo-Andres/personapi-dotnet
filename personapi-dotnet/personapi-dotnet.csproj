@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
+    <Version>2.0.0</Version>
     <RootNamespace>personapi_dotnet</RootNamespace>
     <!-- Los comentarios /// se publican en Swagger; no se exigen en todo lo público. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

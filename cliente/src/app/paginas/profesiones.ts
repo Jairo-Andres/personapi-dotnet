@@ -36,7 +36,7 @@ import { Roseta } from '../piezas/roseta';
             <app-problema [error]="lista.error()" (reintentar)="lista.reload()" />
         } @else if (datos(); as d) {
             @if (d.items.length) {
-                <ul class="profesiones" [class.actualizando]="lista.isLoading()">
+                <ul class="fichas" [class.actualizando]="lista.isLoading()">
                     @for (p of d.items; track p.id) {
                         <li>
                             <app-roseta [semilla]="p.nom" [lineas]="7" />

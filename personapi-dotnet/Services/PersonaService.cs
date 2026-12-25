@@ -49,6 +49,7 @@ public class PersonaService(PersonaDbContext db)
         dto.CopyTo(persona);
         db.Personas.Add(persona);
         await db.SaveChangesAsync(ct);
+        dto.Version = persona.Version;
         return OperationResult.Ok;
     }
 
@@ -59,9 +60,7 @@ public class PersonaService(PersonaDbContext db)
             return OperationResult.NotFound;
         }
 
-        dto.CopyTo(persona);
-        await db.SaveChangesAsync(ct);
-        return OperationResult.Ok;
+        return await db.UpdateAsync(persona, dto.Version, () => dto.CopyTo(persona), ct);
     }
 
     /// <summary>No borra en cascada: perder teléfonos y estudios sin avisar sería peor que pedir un paso más.</summary>

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { alCaducarLaSesion } from './caducada';
-import { conSesion } from './guardias';
+import { conSesion, soloAdministracion } from './guardias';
 import { Sesion } from './sesion';
 
 describe('sesión', () => {
@@ -24,7 +24,7 @@ describe('sesión', () => {
 
     async function entrar(): Promise<void> {
         const espera = sesion.entrar('ana', 'clave');
-        http.expectOne('/api/Sesion').flush({ usuario: 'ana', puedeEditar: true, pista: '' });
+        http.expectOne('/api/Sesion').flush({ usuario: 'ana', rol: 'Editor', compartida: false, pista: '' });
         await espera;
     }
 
@@ -38,7 +38,14 @@ describe('sesión', () => {
     it('con sesión deja pasar', async () => {
         await entrar();
         expect(sesion.puedeEditar()).toBe(true);
+        expect(sesion.administra()).toBe(false);
         expect(TestBed.runInInjectionContext(() => conSesion({} as never, { url: '/' } as never))).toBe(true);
+    });
+
+    it('las cuentas solo se abren a quien administra', async () => {
+        await entrar();
+        const destino = TestBed.runInInjectionContext(() => soloAdministracion({} as never, {} as never));
+        expect(String(destino)).toBe('/');
     });
 
     it('si caduca, la olvida y vuelve a la entrada', async () => {

@@ -38,7 +38,13 @@ public class InfraestructuraTests(AppFixture app) : AppTest(app)
         try
         {
             await db.GetService<IMigrator>().MigrateAsync("20241016011229_InitialCreate");
-            await DemoData.SeedAsync(db);
+            // Con SQL y no con el modelo, que ya tiene columnas que entonces no existían.
+            await db.Database.ExecuteSqlRawAsync("""
+                INSERT INTO persona (cc, nombre, apellido, genero, edad) VALUES (1, N'Ana', N'Rojas', 'F', 30), (2, N'Luis', N'Vega', 'M', NULL);
+                INSERT INTO profesion (id, nom, des) VALUES (1, N'Medicina', NULL), (2, N'Derecho', N'Leyes');
+                INSERT INTO estudios (id_prof, cc_per, fecha, univer) VALUES (1, 1, '2020-06-30', N'Javeriana'), (2, 2, NULL, NULL);
+                INSERT INTO telefono (num, oper, duenio) VALUES ('3001234567', 'Claro', 1);
+                """);
             async Task<(int, int, int)> ContarAsync() =>
                 (await db.Personas.CountAsync(), await db.Estudios.CountAsync(), await db.Telefonos.CountAsync());
             var (personas, estudios, telefonos) = await ContarAsync();
@@ -46,6 +52,7 @@ public class InfraestructuraTests(AppFixture app) : AppTest(app)
             await db.Database.MigrateAsync();
 
             Assert.Equal((personas, estudios, telefonos), await ContarAsync());
+            Assert.All(await db.Personas.ToListAsync(), p => Assert.Equal(0, p.Version));
             var borrados = await db.Estudios.CountAsync(e => e.IdProf == 1);
             await db.Profesions.Where(p => p.Id == 1).ExecuteDeleteAsync();
             Assert.Equal(estudios - borrados, await db.Estudios.CountAsync());

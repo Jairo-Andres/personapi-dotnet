@@ -26,7 +26,7 @@ flowchart TD
 | `Services/` | Reglas: duplicados, referencias y qué se puede borrar |
 | `Data/` | Modelo de EF Core, historial de cambios, elección de proveedor y datos de ejemplo |
 | `Views/`, `wwwroot/` | Páginas y estilos sin JavaScript |
-| `Infrastructure/` | Errores no previstos, cabeceras, telemetría, formato de los datos y comprobación de salud |
+| `Infrastructure/` | Errores no previstos, cabeceras, compresión, telemetría, formato de los datos y comprobación de salud |
 | `Migrations/` | Esquema de SQL Server |
 
 Los controladores no consultan la base de datos y los servicios no conocen HTTP. Por eso una regla nueva se escribe una vez y vale para la API y para la web.
@@ -91,6 +91,8 @@ erDiagram
 
 Los usuarios y roles están en las tablas `AspNet*` de ASP.NET Core Identity.
 
+Las cuatro tablas de datos tienen además una columna `version`, que sube en cada edición y permite detectar que dos personas editan lo mismo.
+
 ## Acceso
 
 ```mermaid
@@ -101,11 +103,15 @@ flowchart LR
     K --> R
     R -- Lector --> C[Consultar]
     R -- Editor --> E[Consultar y cambiar]
+    R -- Administrador --> U[Además, gestionar cuentas]
 ```
 
 - Todo exige sesión salvo el inicio, el login, la página de error, `/health` y los archivos de la interfaz, que no contienen datos.
-- Cinco contraseñas incorrectas seguidas bloquean la cuenta cinco minutos. Además hay un límite de diez intentos por minuto y dirección IP.
+- Cinco contraseñas incorrectas seguidas bloquean la cuenta cinco minutos, salvo las compartidas, cuya contraseña es pública. Además hay un límite de diez intentos por minuto y dirección IP.
 - La respuesta no revela si el usuario existe.
+- Al cambiar de rol o de contraseña, o al eliminar la cuenta, sus tokens dejan de valer enseguida y sus sesiones de navegador se cierran en un minuto como mucho.
+- Nadie puede cambiar su propio rol ni eliminarse: así siempre queda quien administre.
+- En el historial, los cambios en las cuentas solo los ven los administradores.
 - Las páginas solo cargan recursos propios (CSP), no se pueden incrustar en otro sitio y, fuera de desarrollo, exigen HTTPS (HSTS).
 
 ## Respuestas de la API
@@ -119,7 +125,7 @@ flowchart LR
 | Sin token, o token caducado o alterado | 401 | `ProblemDetails` |
 | Sin el rol necesario | 403 | `ProblemDetails` |
 | No encontrado | 404 | `ProblemDetails` |
-| Clave repetida, o persona con datos asociados | 409 | `ProblemDetails` |
+| Clave repetida, persona con datos asociados o registro que alguien cambió después de leerlo | 409 | `ProblemDetails` |
 | Demasiados intentos de inicio de sesión | 429 | `ProblemDetails` |
 | Error inesperado | 500 | `ProblemDetails` con `traceId`, sin detalles internos |
 
@@ -136,7 +142,7 @@ Los errores siguen el [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457).
 | `Auth:JwtKey` | Obligatoria; por variable de entorno | Aleatoria en cada arranque |
 | `Auth:TokenMinutes` | `60` | `60` |
 | `Auth:LoginsPerMinute` | `10` | `10` |
-| `Auth:Users` | Vacío | `lector` y `editor` |
+| `Auth:Users` | Vacío | `lector`, `editor` y `admin` |
 | `Auth:LoginHint` | Vacío | Usuarios de ejemplo |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | Opcional; activa la telemetría | Sin definir |
 | `Swagger:Enabled` | `false` | `true` |

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
+using personapi_dotnet.Auth;
 using personapi_dotnet.Contracts;
 
 namespace personapi_dotnet.Tests;
@@ -25,6 +26,22 @@ internal static class Datos
     {
         var response = await client.PostAsJsonAsync($"/api/{recurso}", dto);
         Assert.True(response.StatusCode == HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+    }
+
+    public static async Task<string> PedirTokenAsync(this HttpClient client, string usuario, string clave = AppFixture.Clave)
+    {
+        var response = await client.PostAsJsonAsync("/api/Auth/login", new LoginDto { Usuario = usuario, Clave = clave });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<TokenDto>())!.Token;
+    }
+
+    /// <summary>Hace lo mismo que HttpClient de Angular: copia la cookie CSRF en la cabecera.</summary>
+    public static void UsarTokenCsrf(this HttpClient client, HttpResponseMessage response)
+    {
+        var cookie = response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(ApiAntiforgery.CookieName + "="));
+        client.DefaultRequestHeaders.Remove(ApiAntiforgery.HeaderName);
+        client.DefaultRequestHeaders.Add(
+            ApiAntiforgery.HeaderName, Uri.UnescapeDataString(cookie.Split(';')[0][(ApiAntiforgery.CookieName.Length + 1)..]));
     }
 
     public static async Task AssertInvalidoAsync(this HttpResponseMessage response, string campo)

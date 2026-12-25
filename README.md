@@ -29,8 +29,9 @@ Cada carné lleva unas líneas de seguridad como las de un documento, dibujadas 
 | Formularios sin protección CSRF | Token obligatorio en todos |
 | Contraseña de la base en el repositorio | Variables de entorno; sin configurar, no arranca |
 | Reglas repetidas en ocho controladores | Una capa de servicios compartida |
-| Sin inicio de sesión | JWT en la API, cookie en la web y dos roles |
+| Sin inicio de sesión | JWT en la API, cookie en la web, tres roles y gestión de cuentas |
 | Listas completas | Paginación y búsqueda |
+| Dos ediciones a la vez: la última borraba la otra sin avisar | La segunda se rechaza y ve los datos actuales |
 | Sin rastro de quién cambió algo | Historial con usuario, fecha y campos editados |
 | Plantilla de Bootstrap con ids en vez de nombres | Interfaz en Angular con diseño propio, móvil y modo oscuro |
 | Sin pruebas | Pruebas automáticas con SQLite y SQL Server |
@@ -64,12 +65,13 @@ Para trabajar en ella, deja la API en marcha y usa `npm start`: se recarga sola 
 
 Si ya tenías una copia anterior, borra `personapi-dotnet/personapi.db`: en desarrollo la base no se migra, se vuelve a crear.
 
-En desarrollo hay dos usuarios de ejemplo:
+En desarrollo hay tres usuarios de ejemplo:
 
 | Usuario | Contraseña | Puede |
 |---|---|---|
 | `lector` | `Lector-2026` | Consultar |
 | `editor` | `Editor-2026` | Consultar, crear, editar y eliminar |
+| `admin` | `Admin-2026!` | Además, gestionar las cuentas |
 
 **Con Docker y SQL Server** (requiere un equipo x86-64):
 
@@ -91,11 +93,13 @@ Queda en <http://localhost:8095>.
 | Ficha completa de una persona | `/api/Persona/{cc}/ficha` |
 | Historial (solo consulta) | `/api/Cambio` |
 | Totales para los gráficos (solo consulta) | `/api/Resumen` |
+| Cuentas (solo administradores) | `/api/Usuario`, `/api/Usuario/{nombre}` |
+| Contraseña propia (solo `PUT`) | `/api/Clave` |
 | Sesión del navegador | `/api/Sesion` |
 
 ![Endpoints documentados en Swagger](docs/img/swagger.png)
 
-Las cuatro primeras admiten `GET`, `POST`, `PUT` y `DELETE`. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
+Las cuatro primeras y las cuentas admiten `GET`, `POST`, `PUT` y `DELETE`. Al editar un registro, envía la `version` que leíste: si alguien lo cambió después, responde 409 en vez de pisarlo. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
 
 Primero se pide un token en `/api/Auth/login`. En Swagger se pega en el botón **Authorize**.
 
@@ -124,7 +128,8 @@ Fuera de desarrollo no hay usuarios, claves ni datos de ejemplo. Se configura co
 |---|---|
 | `ConnectionStrings__DefaultConnection` | Conexión a SQL Server |
 | `Auth__JwtKey` | Al menos 32 bytes aleatorios: `openssl rand -base64 48` |
-| `Auth__Users__0__Name`, `__Password`, `__Role` | Primer usuario; el rol es `Editor` o `Lector` |
+| `Auth__Users__0__Name`, `__Password`, `__Role` | Primer usuario; el rol es `Administrador`, `Editor` o `Lector` |
+| `Auth__Users__0__Shared` | `true` si su contraseña es pública: no se bloquea ni se puede cambiar |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` si hay un proxy delante |
 
 Las migraciones se aplican como un paso del despliegue: ver [Decisiones técnicas](docs/DECISIONES.md#8-migrar-al-arrancar-solo-fuera-de-producción).
@@ -146,13 +151,14 @@ dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambia
 - [Decisiones técnicas](docs/DECISIONES.md): qué se eligió, por qué y qué se pierde.
 - [Pruebas](docs/PRUEBAS.md): estrategia, fallos encontrados y límites.
 - [Despliegue](docs/DESPLIEGUE.md): demo en Azure con niveles gratuitos, sin contraseñas de base de datos.
+- [Cambios por versión](CHANGELOG.md) y [política de seguridad](SECURITY.md).
 - [Laboratorio original](docs/laboratorio/): documento y scripts de 2024, hechos con Isabella Blanco Chaparro. Se conservan como referencia; el esquema vigente es el de las migraciones.
 
 ## Límites actuales
 
-- Los usuarios se crean por configuración: no hay registro, recuperación de contraseña ni pantalla para administrarlos.
-- Un token sigue siendo válido hasta que caduca (una hora), aunque al usuario se le quite el rol.
-- En la interfaz Angular, los teléfonos y los estudios se gestionan desde la ficha de cada persona. Para buscar un número entre todos hay que usar la versión sin JavaScript.
+- No hay registro ni recuperación de contraseña por correo: las cuentas las crea un administrador, que también puede poner una contraseña nueva.
+- Las cuentas se gestionan en la interfaz Angular o en la API, no en la versión sin JavaScript.
+- Los estudios de todas las personas solo se pueden buscar juntos en la versión sin JavaScript.
 - El historial no guarda los valores anteriores, así que no sirve para deshacer un cambio.
 
 ## Licencia

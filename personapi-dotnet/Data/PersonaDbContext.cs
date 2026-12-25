@@ -73,6 +73,14 @@ public class PersonaDbContext(DbContextOptions<PersonaDbContext> options) : Iden
                 .HasConstraintName("FK_telefono_persona");
         });
 
+        // Si dos ediciones coinciden, la segunda no encuentra la versión que leyó y EF Core lo avisa.
+        foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(e => e.ClrType.IsAssignableTo(typeof(IVersionado))))
+        {
+            modelBuilder.Entity(entity.ClrType).Property<int>(nameof(IVersionado.Version))
+                .HasColumnName("version")
+                .IsConcurrencyToken();
+        }
+
         // Sin claves foráneas: el historial debe seguir ahí cuando el registro ya no exista.
         modelBuilder.Entity<Cambio>(entity =>
         {

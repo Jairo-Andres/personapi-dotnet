@@ -44,6 +44,7 @@ public class TelefonoService(PersonaDbContext db)
         dto.CopyTo(telefono);
         db.Telefonos.Add(telefono);
         await db.SaveChangesAsync(ct);
+        dto.Version = telefono.Version;
         return OperationResult.Ok;
     }
 
@@ -59,9 +60,7 @@ public class TelefonoService(PersonaDbContext db)
             return OwnerNotFound;
         }
 
-        dto.CopyTo(telefono);
-        await db.SaveChangesAsync(ct);
-        return OperationResult.Ok;
+        return await db.UpdateAsync(telefono, dto.Version, () => dto.CopyTo(telefono), ct);
     }
 
     public async Task<OperationResult> DeleteAsync(string num, CancellationToken ct)
@@ -77,7 +76,7 @@ public class TelefonoService(PersonaDbContext db)
     }
 
     private static OperationResult OwnerNotFound =>
-        OperationResult.InvalidReference(nameof(TelefonoDto.Duenio), "No existe una persona con esa cédula.");
+        OperationResult.InvalidField(nameof(TelefonoDto.Duenio), "No existe una persona con esa cédula.");
 
     private Task<bool> OwnerExistsAsync(TelefonoDto dto, CancellationToken ct) =>
         db.Personas.AnyAsync(p => p.Cc == dto.Duenio, ct);
