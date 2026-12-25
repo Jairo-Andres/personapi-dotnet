@@ -80,6 +80,7 @@ flowchart LR
 - Todo exige sesión salvo el inicio, el login, la página de error y `/health`.
 - Cinco contraseñas incorrectas seguidas bloquean la cuenta cinco minutos. Además hay un límite de diez intentos por minuto y dirección IP.
 - La respuesta no revela si el usuario existe.
+- Las páginas solo cargan recursos propios (CSP), no se pueden incrustar en otro sitio y, fuera de desarrollo, exigen HTTPS (HSTS).
 
 ## Respuestas de la API
 

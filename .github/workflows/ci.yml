@@ -18,12 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
       - run: dotnet restore
       - name: Formato
         run: dotnet format --verify-no-changes --no-restore
+      - name: Infraestructura válida
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
       - name: Paquetes con vulnerabilidades conocidas
         run: |
           set -o pipefail
@@ -39,8 +41,8 @@ jobs:
         base: [SQLite, SQL Server]
     name: pruebas (${{ matrix.base }})
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
       - name: Arrancar SQL Server
         if: matrix.base == 'SQL Server'
@@ -56,7 +58,7 @@ jobs:
           [ -n "$listo" ] || { docker logs sql; exit 1; }
           echo "PRUEBAS_SQLSERVER=Server=localhost;User Id=sa;Password=$CLAVE;TrustServerCertificate=True" >> "$GITHUB_ENV"
       - run: dotnet test -c Release --collect:"XPlat Code Coverage" --results-directory resultados
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: cobertura-${{ matrix.base }}
           path: resultados/**/coverage.cobertura.xml
@@ -65,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Levantar la aplicación con SQL Server
         run: |
           echo 'MSSQL_SA_PASSWORD=Prueba-CI-2026!' > .env

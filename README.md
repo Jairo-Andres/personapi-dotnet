@@ -112,6 +112,7 @@ dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambia
 - [Arquitectura](docs/ARQUITECTURA.md): capas, modelo de datos, respuestas y configuración.
 - [Decisiones técnicas](docs/DECISIONES.md): qué se eligió, por qué y qué se pierde.
 - [Pruebas](docs/PRUEBAS.md): estrategia, fallos encontrados y límites.
+- [Despliegue](docs/DESPLIEGUE.md): demo en Azure con niveles gratuitos, sin contraseñas de base de datos.
 - [Laboratorio original](docs/laboratorio/): documento y scripts de 2024, hechos con Isabella Blanco Chaparro. Se conservan como referencia; el esquema vigente es el de las migraciones.
 
 ## Límites actuales
