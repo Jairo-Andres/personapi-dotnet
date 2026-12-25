@@ -17,6 +17,7 @@ flowchart TD
 
 | Carpeta | Responsabilidad |
 |---|---|
+| `Auth/` | Inicio de sesión, tokens, roles y límite de intentos |
 | `Contracts/` | Datos que entran y salen, con sus validaciones |
 | `Controllers/Api/` | Traduce resultados a códigos HTTP |
 | `Controllers/Web/` | Traduce resultados a mensajes en el formulario; exige el token CSRF |
@@ -62,6 +63,24 @@ erDiagram
 - **Al borrar una persona** con teléfonos o estudios, la operación se rechaza.
 - **Al borrar una profesión**, sus estudios se borran con ella.
 
+Los usuarios y roles están en las tablas `AspNet*` de ASP.NET Core Identity.
+
+## Acceso
+
+```mermaid
+flowchart LR
+    P{¿Ruta?} -- "/api" --> T[Token JWT]
+    P -- "páginas" --> K[Cookie + token CSRF]
+    T --> R{Rol}
+    K --> R
+    R -- Lector --> C[Consultar]
+    R -- Editor --> E[Consultar y cambiar]
+```
+
+- Todo exige sesión salvo el inicio, el login, la página de error y `/health`.
+- Cinco contraseñas incorrectas seguidas bloquean la cuenta cinco minutos. Además hay un límite de diez intentos por minuto y dirección IP.
+- La respuesta no revela si el usuario existe.
+
 ## Respuestas de la API
 
 | Situación | Código | Cuerpo |
@@ -69,8 +88,11 @@ erDiagram
 | Creado | 201 | El recurso, con su URL en `Location` |
 | Editado o eliminado | 204 | Vacío |
 | Datos inválidos, o persona o profesión que no existe | 400 | `ValidationProblemDetails`, con el campo |
+| Sin token, o token caducado o alterado | 401 | `ProblemDetails` |
+| Sin el rol necesario | 403 | `ProblemDetails` |
 | No encontrado | 404 | `ProblemDetails` |
 | Clave repetida, o persona con datos asociados | 409 | `ProblemDetails` |
+| Demasiados intentos de inicio de sesión | 429 | `ProblemDetails` |
 | Error inesperado | 500 | `ProblemDetails` con `traceId`, sin detalles internos |
 
 Los errores siguen el [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457).
@@ -83,5 +105,10 @@ Los errores siguen el [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457).
 | `Database:Provider` | `SqlServer` | `Sqlite` |
 | `Database:MigrateOnStartup` | `false` | `true` |
 | `Database:SeedDemoData` | `false` | `true` |
+| `Auth:JwtKey` | Obligatoria; por variable de entorno | Aleatoria en cada arranque |
+| `Auth:TokenMinutes` | `60` | `60` |
+| `Auth:LoginsPerMinute` | `10` | `10` |
+| `Auth:Users` | Vacío | `lector` y `editor` |
+| `Swagger:Enabled` | `false` | `true` |
 
-En variables de entorno, `:` se escribe `__`. Si falta la cadena de conexión o el proveedor no es válido, la aplicación no arranca.
+En variables de entorno, `:` se escribe `__`. Si falta la cadena de conexión, la clave es corta o el proveedor no es válido, la aplicación no arranca.

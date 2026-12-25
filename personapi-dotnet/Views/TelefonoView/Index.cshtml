@@ -1,8 +1,12 @@
-@model IEnumerable<TelefonoDto>
+@model PagedResult<TelefonoDto>
 
 <h2>Lista de Teléfonos</h2>
 
-<a asp-action="Create" class="btn btn-primary my-3">Agregar Nuevo Teléfono</a>
+@if (User.IsInRole(Roles.Editor))
+{
+    <a asp-action="Create" class="btn btn-primary my-3">Agregar Nuevo Teléfono</a>
+}
+<partial name="_Buscador" />
 <table class="table table-striped table-hover">
     <thead class="thead-dark">
         <tr>
@@ -13,7 +17,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var telefono in Model)
+        @foreach (var telefono in Model.Items)
         {
             <tr>
                 <td>@telefono.Num</td>
@@ -21,10 +25,14 @@
                 <td>@telefono.Duenio</td>
                 <td>
                     <a asp-action="Details" asp-route-num="@telefono.Num" class="btn btn-info btn-sm">Detalles</a>
-                    <a asp-action="Edit" asp-route-num="@telefono.Num" class="btn btn-warning btn-sm">Editar</a>
-                    <a asp-action="Delete" asp-route-num="@telefono.Num" class="btn btn-danger btn-sm">Eliminar</a>
+                    @if (User.IsInRole(Roles.Editor))
+                    {
+                        <a asp-action="Edit" asp-route-num="@telefono.Num" class="btn btn-warning btn-sm">Editar</a>
+                        <a asp-action="Delete" asp-route-num="@telefono.Num" class="btn btn-danger btn-sm">Eliminar</a>
+                    }
                 </td>
             </tr>
         }
     </tbody>
 </table>
+<partial name="_Paginas" />

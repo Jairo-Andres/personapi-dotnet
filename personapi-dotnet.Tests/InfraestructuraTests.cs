@@ -1,7 +1,10 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using personapi_dotnet.Data;
 using personapi_dotnet.Infrastructure;
@@ -23,9 +26,35 @@ public class InfraestructuraTests(AppFixture app) : AppTest(app)
         Assert.False(db.Database.HasPendingModelChanges(), "Falta una migración: dotnet ef migrations add <Nombre>");
     }
 
+    /// <summary>Recrea el esquema de 2024 con datos y lo actualiza a la versión actual.</summary>
+    [Fact]
+    public async Task Una_base_de_2024_se_actualiza_sin_perder_datos()
+    {
+        var conexion = Environment.GetEnvironmentVariable("PRUEBAS_SQLSERVER");
+        Assert.SkipWhen(string.IsNullOrEmpty(conexion), "Las migraciones son de SQL Server.");
+        await using var db = new PersonaDbContext(new DbContextOptionsBuilder<PersonaDbContext>()
+            .UseSqlServer(new SqlConnectionStringBuilder(conexion) { InitialCatalog = $"personapi_2024_{Guid.NewGuid():N}" }.ConnectionString)
+            .Options);
+        try
+        {
+            await db.GetService<IMigrator>().MigrateAsync("20241016011229_InitialCreate");
+            await DemoData.SeedAsync(db);
+
+            await db.Database.MigrateAsync();
+
+            Assert.Equal((3, 3, 3), (await db.Personas.CountAsync(), await db.Estudios.CountAsync(), await db.Telefonos.CountAsync()));
+            await db.Profesions.Where(p => p.Id == 1).ExecuteDeleteAsync();
+            Assert.Equal(2, await db.Estudios.CountAsync());
+        }
+        finally
+        {
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
     [Fact]
     public async Task Health_responde_200_con_la_base_disponible() =>
-        Assert.Equal("Healthy", await Client.GetStringAsync("/health"));
+        Assert.Equal("Healthy", await App.CreateAnonymousClient().GetStringAsync("/health"));
 
     [Fact]
     public async Task Un_json_mal_formado_devuelve_400()
@@ -71,6 +100,8 @@ public class InfraestructuraTests(AppFixture app) : AppTest(app)
 
     [Theory]
     [InlineData("ConnectionStrings:DefaultConnection", "", "Falta la cadena de conexión")]
+    [InlineData("Auth:JwtKey", "corta", "al menos 32 bytes")]
+    [InlineData("Auth:Users:0:Role", "Jefe", "no existe")]
     [InlineData("Database:Provider", "Oracle", "debe ser SqlServer o Sqlite")]
     public void Una_configuracion_invalida_impide_arrancar(string clave, string valor, string mensaje)
     {

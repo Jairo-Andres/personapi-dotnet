@@ -7,8 +7,17 @@ namespace personapi_dotnet.Services;
 
 public class ProfesionService(PersonaDbContext db)
 {
-    public async Task<IReadOnlyList<ProfesionDto>> ListAsync(CancellationToken ct) =>
-        (await db.Profesions.AsNoTracking().OrderBy(p => p.Id).ToListAsync(ct)).ConvertAll(ProfesionDto.From);
+    public Task<PagedResult<ProfesionDto>> ListAsync(ListQuery query, CancellationToken ct)
+    {
+        IQueryable<Profesion> rows = db.Profesions;
+        if (query.LikePattern() is { } like)
+        {
+            rows = rows.Where(p => EF.Functions.Like(p.Nom, like, Paging.Escape)
+                || EF.Functions.Like(p.Des!, like, Paging.Escape));
+        }
+
+        return rows.OrderBy(p => p.Id).ToPageAsync(query, ProfesionDto.From, ct);
+    }
 
     public async Task<ProfesionDto?> GetAsync(int id, CancellationToken ct) =>
         await db.Profesions.FindAsync([id], ct) is { } profesion ? ProfesionDto.From(profesion) : null;

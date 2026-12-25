@@ -1,9 +1,13 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using personapi_dotnet.Auth;
+using personapi_dotnet.Contracts;
 using personapi_dotnet.Data;
 
 namespace personapi_dotnet.Tests;
@@ -14,6 +18,11 @@ namespace personapi_dotnet.Tests;
 /// </summary>
 public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string Editor = "editora";
+    public const string Lector = "lectora";
+    public const string Clave = "Clave-De-Prueba-1";
+
+    private readonly Dictionary<string, string> _tokens = [];
     private readonly string _name = $"personapi_pruebas_{Guid.NewGuid():N}";
     private readonly string? _sqlServer = Environment.GetEnvironmentVariable("PRUEBAS_SQLSERVER");
 
@@ -26,9 +35,39 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Database:Provider", useSqlServer ? "SqlServer" : "Sqlite");
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Database:SeedDemoData", "false");
+        builder.UseSetting("Auth:JwtKey", new string('k', 32));
+        builder.UseSetting("Auth:LoginsPerMinute", "10000");
+        SeedUser(builder, 0, Editor, Roles.Editor);
+        SeedUser(builder, 1, Lector, Roles.Lector);
         builder.UseSetting("ConnectionStrings:DefaultConnection", useSqlServer
             ? new SqlConnectionStringBuilder(_sqlServer) { InitialCatalog = _name }.ConnectionString
             : new SqliteConnectionStringBuilder { DataSource = SqlitePath, Pooling = false }.ConnectionString);
+    }
+
+    private static void SeedUser(IWebHostBuilder builder, int index, string name, string role)
+    {
+        builder.UseSetting($"Auth:Users:{index}:Name", name);
+        builder.UseSetting($"Auth:Users:{index}:Password", Clave);
+        builder.UseSetting($"Auth:Users:{index}:Role", role);
+    }
+
+    /// <summary>Cliente sin sesión. No sigue redirecciones, para poder comprobarlas.</summary>
+    public HttpClient CreateAnonymousClient() =>
+        CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    /// <summary>Cliente que llama a la API como ese usuario. El token se pide una vez y se reutiliza.</summary>
+    public async Task<HttpClient> CreateApiClientAsync(string user)
+    {
+        var client = CreateAnonymousClient();
+        if (!_tokens.TryGetValue(user, out var token))
+        {
+            var response = await client.PostAsJsonAsync("/api/Auth/login", new LoginDto { Usuario = user, Clave = Clave });
+            response.EnsureSuccessStatusCode();
+            token = _tokens[user] = (await response.Content.ReadFromJsonAsync<TokenDto>())!.Token;
+        }
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
     }
 
     public async Task WithDbAsync(Func<PersonaDbContext, Task> action)
@@ -66,11 +105,14 @@ public abstract class AppTest(AppFixture app) : IAsyncLifetime
 {
     protected AppFixture App { get; } = app;
 
-    /// <summary>No sigue redirecciones, para poder comprobarlas.</summary>
-    protected HttpClient Client { get; } =
-        app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    /// <summary>Tiene permiso de editor en la API.</summary>
+    protected HttpClient Client { get; private set; } = null!;
 
-    public async ValueTask InitializeAsync() => await App.ClearAsync();
+    public virtual async ValueTask InitializeAsync()
+    {
+        await App.ClearAsync();
+        Client = await App.CreateApiClientAsync(AppFixture.Editor);
+    }
 
     public ValueTask DisposeAsync()
     {

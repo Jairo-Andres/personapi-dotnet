@@ -1,7 +1,8 @@
-@model IEnumerable<PersonaDto>
+@model PagedResult<PersonaDto>
 
 <h2 class="my-4">Lista de Personas</h2>
 
+<partial name="_Buscador" />
 <table class="table table-striped table-hover">
     <thead class="thead-dark">
         <tr>
@@ -13,7 +14,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var persona in Model)
+        @foreach (var persona in Model.Items)
         {
             <tr>
                 <td>@persona.Cc</td>
@@ -22,12 +23,19 @@
                 <td>@persona.Edad</td>
                 <td>
                     <a class="btn btn-info btn-sm me-2" href="/PersonaView/Details/@persona.Cc">Detalles</a>
-                    <a class="btn btn-warning btn-sm me-2" href="/PersonaView/Edit/@persona.Cc">Editar</a>
-                    <a class="btn btn-danger btn-sm" href="/PersonaView/Delete/@persona.Cc">Eliminar</a>
+                    @if (User.IsInRole(Roles.Editor))
+                    {
+                        <a class="btn btn-warning btn-sm me-2" href="/PersonaView/Edit/@persona.Cc">Editar</a>
+                        <a class="btn btn-danger btn-sm" href="/PersonaView/Delete/@persona.Cc">Eliminar</a>
+                    }
                 </td>
             </tr>
         }
     </tbody>
 </table>
+<partial name="_Paginas" />
 
-<a class="btn btn-primary my-3" href="/PersonaView/Create">Agregar Nueva Persona</a>
+@if (User.IsInRole(Roles.Editor))
+{
+    <a class="btn btn-primary my-3" href="/PersonaView/Create">Agregar Nueva Persona</a>
+}

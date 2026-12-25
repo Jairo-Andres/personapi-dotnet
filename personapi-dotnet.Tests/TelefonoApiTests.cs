@@ -18,7 +18,7 @@ public class TelefonoApiTests(AppFixture app) : AppTest(app)
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<TelefonoDto>("/api/Telefono/3001234567"));
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync("/api/Telefono/3001234567")).StatusCode);
-        Assert.Empty((await Client.GetFromJsonAsync<List<TelefonoDto>>("/api/Telefono"))!);
+        Assert.Empty((await Client.GetFromJsonAsync<PagedResult<TelefonoDto>>("/api/Telefono"))!.Items);
     }
 
     [Fact]

@@ -8,9 +8,11 @@ Las pruebas arrancan la aplicación completa y la usan por HTTP contra una base 
 |---|---|
 | `PersonaApiTests`, `ProfesionApiTests`, `EstudioApiTests`, `TelefonoApiTests` | Operaciones, validaciones, duplicados, referencias y 404 |
 | `WebTests` | Páginas, formularios con y sin token CSRF y mensajes al usuario |
-| `InfraestructuraTests` | Migraciones al día, salud, errores inesperados y configuración inválida |
+| `AuthTests` | Tokens, roles, bloqueo de cuentas, límite de intentos y que toda escritura exija el rol Editor |
+| `ListasTests` | Páginas completas y sin repetidos, y búsqueda con comodines de SQL |
+| `InfraestructuraTests` | Migraciones al día, actualización de una base de 2024, salud, errores inesperados y configuración inválida |
 
-Son 84 casos y tardan unos 20 segundos en una tablet.
+Son 122 casos y tardan unos 35 segundos en una tablet. Uno necesita SQL Server y se omite con SQLite.
 
 ## Ejecutarlas
 
@@ -56,5 +58,4 @@ Para comprobarlo se reintrodujeron a propósito cinco defectos en una copia: sin
 
 - Dos peticiones simultáneas reales: se simula el error que devolvería la base de datos.
 - Rendimiento y carga.
-- Actualizar una base de 2024 con datos: la migración se prueba sobre una base vacía.
 - Aspecto visual en distintos navegadores.

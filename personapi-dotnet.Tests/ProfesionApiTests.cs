@@ -15,7 +15,7 @@ public class ProfesionApiTests(AppFixture app) : AppTest(app)
         Assert.Equal(HttpStatusCode.NoContent, (await Client.PutAsJsonAsync("/api/Profesion/1", cambio)).StatusCode);
 
         Assert.Equivalent(cambio, await Client.GetFromJsonAsync<ProfesionDto>("/api/Profesion/1"));
-        Assert.Single((await Client.GetFromJsonAsync<List<ProfesionDto>>("/api/Profesion"))!);
+        Assert.Single((await Client.GetFromJsonAsync<PagedResult<ProfesionDto>>("/api/Profesion"))!.Items);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class ProfesionApiTests(AppFixture app) : AppTest(app)
 
         Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync("/api/Profesion/1")).StatusCode);
 
-        Assert.Empty((await Client.GetFromJsonAsync<List<EstudioDto>>("/api/Estudio"))!);
+        Assert.Empty((await Client.GetFromJsonAsync<PagedResult<EstudioDto>>("/api/Estudio"))!.Items);
         Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync("/api/Persona/100")).StatusCode);
     }
 }

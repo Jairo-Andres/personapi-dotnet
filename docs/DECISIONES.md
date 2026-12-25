@@ -59,3 +59,33 @@ dotnet ef migrations script --idempotent --project personapi-dotnet -o migracion
 En un contenedor, el certificado lo gestiona el proxy o la plataforma. La redirección interna no hacía nada, porque no había puerto HTTPS configurado, y se quitó.
 
 **Coste:** no se debe exponer el contenedor directamente a internet.
+
+## 10. ASP.NET Core Identity para los usuarios
+
+Guardar contraseñas, bloquear cuentas y comparar sin fugas de tiempo son cosas fáciles de hacer mal. Identity ya las resuelve y se integra con EF Core.
+
+**Coste:** añade siete tablas, más de las que se usan hoy.
+
+## 11. Token para la API, cookie para las páginas
+
+Cada entrada acepta solo lo suyo. Si la API admitiera la cookie, otra web podría usar la sesión del navegador para llamarla. Guardar el token en el navegador para usarlo en las páginas lo expondría a cualquier script.
+
+**Coste:** hay dos mecanismos que mantener, aunque comparten usuarios y roles.
+
+## 12. Cerrado por defecto
+
+Una ruta nueva exige sesión aunque nadie lo indique. Para escribir hace falta el rol Editor, y una prueba recorre todas las rutas y falla si alguna no lo pide.
+
+**Coste:** lo público hay que marcarlo a mano con `[AllowAnonymous]`.
+
+## 13. Tokens de una hora, sin renovación
+
+Un token no se puede anular antes de que caduque. Una hora limita el daño si se filtra y evita guardar tokens de renovación, que habría que proteger y revocar.
+
+**Coste:** el cliente vuelve a iniciar sesión cada hora, y quitar un rol tarda hasta una hora en notarse en la API.
+
+## 14. Páginas numeradas
+
+La lista devuelve `items`, `total`, `pagina` y `paginas`. Es fácil de usar y suficiente para miles de filas.
+
+**Coste:** con millones de filas, las páginas lejanas serían lentas y convendría paginar por la última clave vista. La búsqueda por «contiene» tampoco usa índices.

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using personapi_dotnet.Auth;
 using personapi_dotnet.Contracts;
 using personapi_dotnet.Services;
 
@@ -6,35 +8,42 @@ namespace personapi_dotnet.Controllers.Web;
 
 public class PersonaViewController(PersonaService service) : WebControllerBase
 {
-    public async Task<IActionResult> Index(CancellationToken ct) => View(await service.ListAsync(ct));
+    public async Task<IActionResult> Index(ListQuery query, CancellationToken ct) =>
+        View(await service.ListAsync(ModelState.IsValid ? query : new ListQuery(), ct));
 
     public async Task<IActionResult> Details(long id, CancellationToken ct) =>
         ViewOrNotFound(await service.GetAsync(id, ct));
 
     [HttpGet]
+    [Authorize(Roles = Roles.Editor)]
     public IActionResult Create() => View();
 
     [HttpPost]
+    [Authorize(Roles = Roles.Editor)]
     public async Task<IActionResult> Create(PersonaDto dto, CancellationToken ct) =>
         ModelState.IsValid
             ? RedirectOrShowErrors(await service.CreateAsync(dto, ct), dto, "Persona creada.")
             : View(dto);
 
     [HttpGet]
+    [Authorize(Roles = Roles.Editor)]
     public async Task<IActionResult> Edit(long id, CancellationToken ct) =>
         ViewOrNotFound(await service.GetAsync(id, ct));
 
     [HttpPost]
+    [Authorize(Roles = Roles.Editor)]
     public async Task<IActionResult> Edit(PersonaDto dto, CancellationToken ct) =>
         ModelState.IsValid
             ? RedirectOrShowErrors(await service.UpdateAsync(dto, ct), dto, "Persona actualizada.")
             : View(dto);
 
     [HttpGet]
+    [Authorize(Roles = Roles.Editor)]
     public async Task<IActionResult> Delete(long id, CancellationToken ct) =>
         ViewOrNotFound(await service.GetAsync(id, ct));
 
     [HttpPost, ActionName(nameof(Delete))]
+    [Authorize(Roles = Roles.Editor)]
     public async Task<IActionResult> DeleteConfirmed(long id, CancellationToken ct)
     {
         var dto = await service.GetAsync(id, ct);

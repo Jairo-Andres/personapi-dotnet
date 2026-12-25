@@ -10,14 +10,24 @@ public partial class WebTests(AppFixture app) : AppTest(app)
     [GeneratedRegex("""name="__RequestVerificationToken" type="hidden" value="([^"]+)""")]
     private static partial Regex Token();
 
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await EntrarAsync(AppFixture.Editor);
+    }
+
+    private async Task<HttpResponseMessage> EntrarAsync(string usuario, string clave = AppFixture.Clave, string url = "/Cuenta/Login") =>
+        await EnviarAsync(url, new() { ["Usuario"] = usuario, ["Clave"] = clave });
+
     /// <summary>Abre el formulario y lo envía como un navegador: con su token y su cookie.</summary>
-    private async Task<HttpResponseMessage> EnviarAsync(string url, Dictionary<string, string> campos)
+    private async Task<HttpResponseMessage> EnviarAsync(
+        string url, Dictionary<string, string> campos, string? accion = null)
     {
         var html = await Client.GetStringAsync(url);
         var token = Token().Match(html);
         Assert.True(token.Success, "El formulario no incluye el token antifalsificación.");
         campos["__RequestVerificationToken"] = token.Groups[1].Value;
-        return await Client.PostAsync(url, new FormUrlEncodedContent(campos));
+        return await Client.PostAsync(accion ?? url, new FormUrlEncodedContent(campos));
     }
 
     private static async Task<string> HtmlAsync(HttpResponseMessage response) =>
@@ -76,7 +86,7 @@ public partial class WebTests(AppFixture app) : AppTest(app)
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
 
-        Assert.Empty((await Client.GetFromJsonAsync<List<PersonaDto>>("/api/Persona"))!);
+        Assert.Empty((await Client.GetFromJsonAsync<PagedResult<PersonaDto>>("/api/Persona"))!.Items);
     }
 
     [Fact]
@@ -134,6 +144,77 @@ public partial class WebTests(AppFixture app) : AppTest(app)
 
         // Un <input type="date"> solo muestra el valor si está en formato ISO.
         Assert.Contains("value=\"2024-06-30\"", html);
+    }
+
+    [Fact]
+    public async Task Sin_sesion_se_pide_entrar_y_despues_se_vuelve_a_la_pagina()
+    {
+        await EnviarAsync("/", [], accion: "/Cuenta/Logout");
+
+        var response = await Client.GetAsync("/PersonaView");
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/Cuenta/Login?ReturnUrl=%2FPersonaView", response.Headers.Location!.PathAndQuery);
+
+        var entrada = await EntrarAsync(AppFixture.Editor, url: response.Headers.Location.PathAndQuery);
+        Assert.Equal("/PersonaView", entrada.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task La_sesion_de_la_web_no_sirve_para_la_api()
+    {
+        Client.DefaultRequestHeaders.Authorization = null;
+
+        Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync("/PersonaView")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Client.GetAsync("/api/Persona")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Entrar_no_redirige_a_otro_sitio()
+    {
+        var response = await EntrarAsync(AppFixture.Editor, url: "/Cuenta/Login?ReturnUrl=https%3A%2F%2Fmalo.example");
+
+        Assert.Equal("/", response.Headers.Location!.OriginalString);
+    }
+
+    [Theory]
+    [InlineData(AppFixture.Editor)]
+    [InlineData("no-existe")]
+    public async Task Una_clave_incorrecta_da_el_mismo_mensaje_exista_o_no_el_usuario(string usuario)
+    {
+        var response = await EntrarAsync(usuario, "incorrecta");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Usuario o contraseña incorrectos.", await HtmlAsync(response));
+    }
+
+    [Fact]
+    public async Task Un_lector_consulta_pero_no_ve_ni_puede_usar_la_edicion()
+    {
+        await CrearDatosAsync();
+        await EntrarAsync(AppFixture.Lector);
+
+        var lista = await HtmlAsync(await Client.GetAsync("/PersonaView"));
+        Assert.Contains("Detalles", lista);
+        Assert.DoesNotContain("Editar", lista);
+        Assert.DoesNotContain("Agregar", lista);
+
+        var edicion = await Client.GetAsync("/PersonaView/Edit/100");
+        Assert.StartsWith("/Cuenta/Denegado", edicion.Headers.Location!.PathAndQuery);
+    }
+
+    [Fact]
+    public async Task La_lista_se_puede_buscar_y_recorrer_por_paginas()
+    {
+        for (var cc = 1; cc <= 21; cc++)
+        {
+            await Client.CrearAsync("Persona", Datos.Persona(cc));
+        }
+
+        var primera = await HtmlAsync(await Client.GetAsync("/PersonaView?buscar=roja"));
+        Assert.Contains("Página 1 de 2 · 21 en total", primera);
+        Assert.Contains("/PersonaView?buscar=roja&pagina=2", primera);
+        Assert.Contains("Página 2 de 2", await HtmlAsync(await Client.GetAsync("/PersonaView?buscar=roja&pagina=2")));
+        Assert.Contains("Sin resultados", await HtmlAsync(await Client.GetAsync("/PersonaView?buscar=zzz")));
     }
 
     [Theory]

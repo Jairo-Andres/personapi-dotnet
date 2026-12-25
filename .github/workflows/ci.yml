@@ -73,7 +73,10 @@ jobs:
       - name: Comprobar que responde y tiene datos
         run: |
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8095/health
-          curl -fsS http://localhost:8095/api/Persona | grep -q 123456
+          token=$(curl -fsS http://localhost:8095/api/Auth/login -H 'Content-Type: application/json' \
+            -d '{"usuario":"lector","clave":"Lector-2026"}' | jq -r .token)
+          curl -fsS http://localhost:8095/api/Persona -H "Authorization: Bearer $token" | jq -e '.total == 3'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8095/api/Persona)" = 401
           curl -fsS http://localhost:8095/swagger/v1/swagger.json > /dev/null
       - if: failure()
         run: docker compose logs

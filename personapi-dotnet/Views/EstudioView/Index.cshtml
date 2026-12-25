@@ -1,8 +1,12 @@
-@model IEnumerable<EstudioDto>
+@model PagedResult<EstudioDto>
 
 <h2>Lista de Estudios</h2>
 
-<a asp-action="Create" class="btn btn-primary my-3">Agregar Nuevo Estudio</a>
+@if (User.IsInRole(Roles.Editor))
+{
+    <a asp-action="Create" class="btn btn-primary my-3">Agregar Nuevo Estudio</a>
+}
+<partial name="_Buscador" />
 <table class="table table-striped table-hover">
     <thead class="thead-dark">
         <tr>
@@ -14,7 +18,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var estudio in Model)
+        @foreach (var estudio in Model.Items)
         {
             <tr>
                 <td>@estudio.IdProf</td>
@@ -23,10 +27,14 @@
                 <td>@estudio.Univer</td>
                 <td>
                     <a asp-action="Details" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-info btn-sm">Detalles</a>
-                    <a asp-action="Edit" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-warning btn-sm">Editar</a>
-                    <a asp-action="Delete" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-danger btn-sm">Eliminar</a>
+                    @if (User.IsInRole(Roles.Editor))
+                    {
+                        <a asp-action="Edit" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-warning btn-sm">Editar</a>
+                        <a asp-action="Delete" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-danger btn-sm">Eliminar</a>
+                    }
                 </td>
             </tr>
         }
     </tbody>
 </table>
+<partial name="_Paginas" />
