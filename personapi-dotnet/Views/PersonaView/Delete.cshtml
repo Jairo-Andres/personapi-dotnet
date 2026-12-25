@@ -24,7 +24,7 @@
 </div>
 
 <form asp-action="Delete" method="post">
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
     <input type="hidden" asp-for="Cc" />
     <button type="submit" class="btn btn-danger">Eliminar</button>
     <a href="@Url.Action("Index", "PersonaView")" class="btn btn-secondary">Cancelar</a>

@@ -28,7 +28,7 @@ flowchart LR
 ## Crear el entorno
 
 ```bash
-az group create -n personapi-demo -l canadacentral
+az group create -n personapi-demo -l westus3
 az deployment group create -g personapi-demo -f infra/main.bicep -p \
   appName=personapi-dotnet \
   githubRepo=Jairo-Andres/personapi-dotnet \
