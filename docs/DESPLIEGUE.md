@@ -9,12 +9,14 @@ flowchart LR
     I -- publicar --> A[App Service F1]
     U[Navegador] -- HTTPS --> A
     A -- "identidad administrada" --> D
+    A -- "trazas y errores" --> M[Application Insights]
 ```
 
 | Recurso | Nivel | Límite |
 |---|---|---|
 | App Service (Linux) | F1 | 60 minutos de CPU al día; se duerme sin uso |
 | Azure SQL Database | Oferta gratuita, sin servidor | 100 000 segundos de vCore al mes |
+| Application Insights | Primeros 5 GB al mes gratis | Tope de 0,1 GB al día y una traza por segundo |
 
 **No genera cargos por la base:** al agotar la cuota se pausa hasta el mes siguiente. Tras un rato sin uso, la primera visita puede tardar uno o dos minutos, porque despiertan la aplicación y la base.
 
@@ -45,6 +47,16 @@ Después:
 3. Lanza el flujo **Desplegar en Azure**. A partir de ahí se ejecuta solo cuando la CI de `main` termina bien.
 
 Volver a desplegar la infraestructura con otra `jwtKey` cierra las sesiones de la API. Cambiar `editorPassword` no modifica un usuario que ya existe.
+
+## Ver qué pasa
+
+En el portal de Azure, abre `personapi-dotnet-monitoreo`: **Failures** muestra los errores y **Performance**, los tiempos por operación. También se puede consultar desde la terminal:
+
+```bash
+az monitor log-analytics query -o table \
+  -w "$(az monitor log-analytics workspace show -g personapi-demo -n personapi-dotnet-registros --query customerId -o tsv)" \
+  --analytics-query 'AppRequests | summarize total=count(), fallos=countif(Success == false), ms=avg(DurationMs) by Name'
+```
 
 ## Borrarlo todo
 

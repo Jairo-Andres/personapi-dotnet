@@ -11,9 +11,6 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: dotnet-ef
         update-types: ["version-update:semver-major"]
-      # xUnit 4 obliga a pasar de VSTest a Microsoft.Testing.Platform, también para la cobertura.
-      - dependency-name: xunit.v3
-        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

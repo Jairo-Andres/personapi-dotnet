@@ -67,6 +67,27 @@ resource sqlServer 'Microsoft.Sql/servers@2023-08-01' = {
   }
 }
 
+resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: '${appName}-registros'
+  location: location
+  properties: {
+    sku: { name: 'PerGB2018' }
+    retentionInDays: 30
+    // Los primeros 5 GB al mes son gratis; este tope diario queda por debajo.
+    workspaceCapping: { dailyQuotaGb: json('0.1') }
+  }
+}
+
+resource insights 'Microsoft.Insights/components@2020-02-02' = {
+  name: '${appName}-monitoreo'
+  location: location
+  kind: 'web'
+  properties: {
+    Application_Type: 'web'
+    WorkspaceResourceId: logs.id
+  }
+}
+
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
   name: '${appName}-plan'
   location: location
@@ -101,7 +122,9 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
           value: 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Database=${databaseName};Authentication=Active Directory Managed Identity;Encrypt=True;Connect Timeout=60'
         }
         { name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED', value: 'true' }
+        { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: insights.properties.ConnectionString }
         { name: 'Auth__JwtKey', value: jwtKey }
+        { name: 'Auth__LoginHint', value: 'Demo con datos inventados, solo para consultar. Usuario: lector. Contraseña: Lector-2026.' }
         { name: 'Auth__Users__0__Name', value: 'editor' }
         { name: 'Auth__Users__0__Password', value: editorPassword }
         { name: 'Auth__Users__0__Role', value: 'Editor' }

@@ -7,6 +7,7 @@ using personapi_dotnet.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddTelemetry();
 builder.AddDatabase();
 builder.AddAuth();
 builder.Services.AddScoped<PersonaService>();
