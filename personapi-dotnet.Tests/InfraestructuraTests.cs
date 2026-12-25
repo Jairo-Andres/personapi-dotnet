@@ -56,6 +56,18 @@ public class InfraestructuraTests(AppFixture app) : AppTest(app)
     public async Task Health_responde_200_con_la_base_disponible() =>
         Assert.Equal("Healthy", await App.CreateAnonymousClient().GetStringAsync("/health"));
 
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/no-existe")]
+    [InlineData("/api/Persona")]
+    public async Task Las_respuestas_llevan_cabeceras_de_seguridad(string url)
+    {
+        var response = await App.CreateAnonymousClient().GetAsync(url);
+
+        Assert.Contains("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+    }
+
     [Fact]
     public async Task Un_json_mal_formado_devuelve_400()
     {

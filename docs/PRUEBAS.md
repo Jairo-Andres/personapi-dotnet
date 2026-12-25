@@ -10,9 +10,9 @@ Las pruebas arrancan la aplicación completa y la usan por HTTP contra una base 
 | `WebTests` | Páginas, formularios con y sin token CSRF y mensajes al usuario |
 | `AuthTests` | Tokens, roles, bloqueo de cuentas, límite de intentos y que toda escritura exija el rol Editor |
 | `ListasTests` | Páginas completas y sin repetidos, y búsqueda con comodines de SQL |
-| `InfraestructuraTests` | Migraciones al día, actualización de una base de 2024, salud, errores inesperados y configuración inválida |
+| `InfraestructuraTests` | Migraciones al día, cabeceras de seguridad, actualización de una base de 2024, salud, errores inesperados y configuración inválida |
 
-Son 122 casos y tardan unos 35 segundos en una tablet. Uno necesita SQL Server y se omite con SQLite.
+Son 125 casos y tardan unos 35 segundos en una tablet. Uno necesita SQL Server y se omite con SQLite.
 
 ## Ejecutarlas
 

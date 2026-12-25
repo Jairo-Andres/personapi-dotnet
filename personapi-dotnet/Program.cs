@@ -47,6 +47,12 @@ var app = builder.Build();
 await app.InitializeDatabaseAsync();
 await app.InitializeUsersAsync();
 
+app.UseSecurityHeaders();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseExceptionHandler("/Home/Error");
 
 // Un código de error sin cuerpo se completa con JSON en la API y con una página en la web.
