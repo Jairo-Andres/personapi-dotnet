@@ -1,0 +1,79 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet restore
+      - name: Formato
+        run: dotnet format --verify-no-changes --no-restore
+      - name: Paquetes con vulnerabilidades conocidas
+        run: |
+          set -o pipefail
+          dotnet list package --vulnerable --include-transitive | tee informe.txt
+          ! grep -q '>' informe.txt
+
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [SQLite, SQL Server]
+    name: pruebas (${{ matrix.base }})
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - name: Arrancar SQL Server
+        if: matrix.base == 'SQL Server'
+        env:
+          # Solo existe durante esta ejecución.
+          CLAVE: Prueba-CI-2026!
+        run: |
+          docker run -d --name sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$CLAVE" mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 30); do
+            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$CLAVE" -Q 'SELECT 1' -b > /dev/null 2>&1 && listo=1 && break
+            sleep 2
+          done
+          [ -n "$listo" ] || { docker logs sql; exit 1; }
+          echo "PRUEBAS_SQLSERVER=Server=localhost;User Id=sa;Password=$CLAVE;TrustServerCertificate=True" >> "$GITHUB_ENV"
+      - run: dotnet test -c Release --collect:"XPlat Code Coverage" --results-directory resultados
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cobertura-${{ matrix.base }}
+          path: resultados/**/coverage.cobertura.xml
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Levantar la aplicación con SQL Server
+        run: |
+          echo 'MSSQL_SA_PASSWORD=Prueba-CI-2026!' > .env
+          docker compose up -d --build
+      - name: Comprobar que responde y tiene datos
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8095/health
+          curl -fsS http://localhost:8095/api/Persona | grep -q 123456
+          curl -fsS http://localhost:8095/swagger/v1/swagger.json > /dev/null
+      - if: failure()
+        run: docker compose logs

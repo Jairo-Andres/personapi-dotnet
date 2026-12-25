@@ -1,8 +1,9 @@
-﻿@model personapi_dotnet.Models.Entities.Estudio
+@model EstudioDto
 
 <h2>Crear Nuevo Estudio</h2>
 
 <form asp-action="Create" method="post" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="form-group">
         <label asp-for="IdProf" class="control-label"></label>
         <input asp-for="IdProf" class="form-control" />

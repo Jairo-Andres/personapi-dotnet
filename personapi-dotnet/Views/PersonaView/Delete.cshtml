@@ -1,9 +1,9 @@
-@model personapi_dotnet.Models.Entities.Persona
+@model PersonaDto
 
 <h2>Eliminar Persona</h2>
 
 <div>
-    <h4>¿Estás seguro de que quieres eliminar a esta persona?</h4>
+    <h4>Â¿EstÃ¡s seguro de que quieres eliminar a esta persona?</h4>
     <hr />
     <dl class="row">
         <dt class="col-sm-2">CC</dt>
@@ -15,7 +15,7 @@
         <dt class="col-sm-2">Apellido</dt>
         <dd class="col-sm-10">@Model.Apellido</dd>
 
-        <dt class="col-sm-2">Genero</dt>
+        <dt class="col-sm-2">GÃ©nero</dt>
         <dd class="col-sm-10">@Model.Genero</dd>
 
         <dt class="col-sm-2">Edad</dt>
@@ -24,6 +24,7 @@
 </div>
 
 <form asp-action="Delete" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
     <input type="hidden" asp-for="Cc" />
     <button type="submit" class="btn btn-danger">Eliminar</button>
     <a href="@Url.Action("Index", "PersonaView")" class="btn btn-secondary">Cancelar</a>

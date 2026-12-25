@@ -1,0 +1,97 @@
+using System.Net;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using personapi_dotnet.Data;
+using personapi_dotnet.Infrastructure;
+using personapi_dotnet.Models.Entities;
+
+namespace personapi_dotnet.Tests;
+
+public class InfraestructuraTests(AppFixture app) : AppTest(app)
+{
+    /// <summary>
+    /// Si alguien cambia el modelo y olvida la migración, esto falla. No necesita SQL Server:
+    /// compara el modelo con la última migración sin abrir conexión.
+    /// </summary>
+    [Fact]
+    public void El_modelo_no_tiene_cambios_sin_migrar()
+    {
+        using var db = new DesignTimeDbContextFactory().CreateDbContext([]);
+
+        Assert.False(db.Database.HasPendingModelChanges(), "Falta una migración: dotnet ef migrations add <Nombre>");
+    }
+
+    [Fact]
+    public async Task Health_responde_200_con_la_base_disponible() =>
+        Assert.Equal("Healthy", await Client.GetStringAsync("/health"));
+
+    [Fact]
+    public async Task Un_json_mal_formado_devuelve_400()
+    {
+        var response = await Client.PostAsync("/api/Persona", new StringContent("{", null, "application/json"));
+
+        await response.AssertProblemaAsync(HttpStatusCode.BadRequest);
+    }
+
+    /// <summary>Simula dos peticiones a la vez: la fila aparece después de la comprobación del servicio.</summary>
+    [Fact]
+    public async Task Si_la_base_rechaza_un_duplicado_la_api_devuelve_409()
+    {
+        await Client.CrearAsync("Persona", Datos.Persona());
+        DbUpdateException? error = null;
+        await App.WithDbAsync(async db =>
+        {
+            db.Personas.Add(new Persona { Cc = 100, Nombre = "Otra", Apellido = "Persona", Genero = "M" });
+            error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        });
+
+        var (status, _) = await ManejarAsync("/api/Persona", error!);
+
+        Assert.Equal(StatusCodes.Status409Conflict, status);
+    }
+
+    [Fact]
+    public async Task Un_error_inesperado_devuelve_500_sin_revelar_detalles()
+    {
+        var (status, body) = await ManejarAsync("/api/Persona", new InvalidOperationException("clave-secreta"));
+
+        Assert.Equal(StatusCodes.Status500InternalServerError, status);
+        Assert.DoesNotContain("clave-secreta", body);
+    }
+
+    [Fact]
+    public async Task Los_errores_de_las_paginas_web_no_se_responden_en_json()
+    {
+        var (_, body) = await ManejarAsync("/PersonaView", new InvalidOperationException(), manejado: false);
+
+        Assert.Empty(body);
+    }
+
+    [Theory]
+    [InlineData("ConnectionStrings:DefaultConnection", "", "Falta la cadena de conexión")]
+    [InlineData("Database:Provider", "Oracle", "debe ser SqlServer o Sqlite")]
+    public void Una_configuracion_invalida_impide_arrancar(string clave, string valor, string mensaje)
+    {
+        using var factory = App.WithWebHostBuilder(builder => builder.UseSetting(clave, valor));
+
+        var error = Assert.ThrowsAny<InvalidOperationException>(() => factory.CreateClient());
+
+        Assert.Contains(mensaje, error.Message);
+    }
+
+    private async Task<(int Status, string Body)> ManejarAsync(string path, Exception error, bool manejado = true)
+    {
+        await using var scope = App.Services.CreateAsyncScope();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        context.Request.Path = path;
+        context.Response.Body = new MemoryStream();
+        var handler = new ApiExceptionHandler(scope.ServiceProvider.GetRequiredService<IProblemDetailsService>());
+
+        Assert.Equal(manejado, await handler.TryHandleAsync(context, error, default));
+
+        context.Response.Body.Position = 0;
+        return (context.Response.StatusCode, await new StreamReader(context.Response.Body).ReadToEndAsync());
+    }
+}

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using personapi_dotnet.Models.Entities;
+using personapi_dotnet.Data;
 
 #nullable disable
 
@@ -17,7 +17,7 @@ namespace personapi_dotnet.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.10")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -143,6 +143,7 @@ namespace personapi_dotnet.Migrations
                     b.HasOne("personapi_dotnet.Models.Entities.Profesion", "IdProfNavigation")
                         .WithMany("Estudios")
                         .HasForeignKey("IdProf")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_estudio_profesion");
 

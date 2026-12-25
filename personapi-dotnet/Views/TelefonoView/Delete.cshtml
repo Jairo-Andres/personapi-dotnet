@@ -1,5 +1,5 @@
-﻿// Delete.cshtml
-@model personapi_dotnet.Models.Entities.Telefono
+// Delete.cshtml
+@model TelefonoDto
 
 <h2>Eliminar Teléfono</h2>
 
@@ -19,6 +19,7 @@
     </dl>
 </div>
 <form asp-action="Delete" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
     <input type="hidden" asp-for="Num" />
     <button type="submit" class="btn btn-danger">Eliminar</button>
     <a asp-action="Index" class="btn btn-secondary">Cancelar</a>

@@ -1,33 +1,35 @@
-@model personapi_dotnet.Models.Entities.Persona
+@model PersonaDto
 
 <h2>Editar Persona</h2>
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" class="form-horizontal">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <input type="hidden" asp-for="Cc" />
-
     <div class="form-group">
-        <label for="Nombre">Nombre</label>
-        <input type="text" asp-for="Nombre" class="form-control" />
+        <label asp-for="Nombre" class="control-label"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
     </div>
-
     <div class="form-group">
-        <label for="Apellido">Apellido</label>
-        <input type="text" asp-for="Apellido" class="form-control" />
+        <label asp-for="Apellido" class="control-label"></label>
+        <input asp-for="Apellido" class="form-control" />
+        <span asp-validation-for="Apellido" class="text-danger"></span>
     </div>
-
     <div class="form-group">
-        <label for="Genero">Genero</label>
+        <label asp-for="Genero" class="control-label"></label>
         <select asp-for="Genero" class="form-control">
             <option value="M">Masculino</option>
             <option value="F">Femenino</option>
         </select>
+        <span asp-validation-for="Genero" class="text-danger"></span>
     </div>
-
     <div class="form-group">
-        <label for="Edad">Edad</label>
-        <input type="number" asp-for="Edad" class="form-control" />
+        <label asp-for="Edad" class="control-label"></label>
+        <input asp-for="Edad" class="form-control" />
+        <span asp-validation-for="Edad" class="text-danger"></span>
     </div>
-
-    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-    <a href="@Url.Action("Index", "PersonaView")" class="btn btn-secondary">Volver a la Lista</a>
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </div>
 </form>
