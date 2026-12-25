@@ -22,11 +22,11 @@ public class TelemetriaTests(AppFixture app) : AppTest(app)
     }
 
     [Theory]
-    [InlineData("/api/Persona/1020304050", "/api/Persona/{id}")]
+    [InlineData("/api/Persona/1020304050", "/api/Persona/{id:long}")]
     [InlineData("/api/Persona?buscar=1020304050", "/api/Persona")]
     [InlineData("/PersonaView/Details/1020304050", "/PersonaView/Details")]
-    [InlineData("/no-existe/1020304050", null)]
-    public async Task La_cedula_no_sale_hacia_la_telemetria(string url, string? ruta)
+    [InlineData("/no-existe/1020304050", "/Home/Error")]
+    public async Task La_cedula_no_sale_hacia_la_telemetria(string url, string ruta)
     {
         await Client.CrearAsync("Persona", Datos.Persona(1020304050));
         var captura = new Captura();
@@ -50,14 +50,10 @@ public class TelemetriaTests(AppFixture app) : AppTest(app)
         client.DefaultRequestHeaders.Authorization = Client.DefaultRequestHeaders.Authorization;
 
         await client.GetAsync(url);
-        app.Services.GetRequiredService<TracerProvider>().ForceFlush(1000);
 
-        var peticion = Assert.Single(captura.Trazas, t => t.Kind == ActivityKind.Server);
-        if (ruta is not null)
-        {
-            Assert.Equal(ruta, peticion.GetTagItem("url.path"));
-        }
-
+        // La traza termina un instante después de que el cliente reciba la respuesta.
+        Assert.True(SpinWait.SpinUntil(() => captura.Trazas.Any(t => t.Kind == ActivityKind.Server), TimeSpan.FromSeconds(10)));
+        Assert.Equal(ruta, captura.Trazas.Single(t => t.Kind == ActivityKind.Server).GetTagItem("url.path"));
         Assert.All(captura.Trazas, t => Assert.DoesNotContain("1020304050",
             string.Join('\n', t.TagObjects.Select(tag => $"{tag.Key}={tag.Value}").Append(t.DisplayName))));
     }
