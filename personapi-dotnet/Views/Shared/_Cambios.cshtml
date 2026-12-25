@@ -1,0 +1,20 @@
+@model IReadOnlyList<CambioDto>
+@{
+    var conRegistro = ViewData["ConRegistro"] is true;
+}
+<ol class="cambios">
+    @foreach (var cambio in Model)
+    {
+        <li>
+            <span class="accion accion-@(cambio.Accion[..2])">@cambio.Accion</span>
+            <span>
+                @if (conRegistro)
+                {
+                    <strong>@Formato.Entidad(cambio.Entidad) @cambio.Clave</strong>
+                }
+                por @cambio.Usuario@(cambio.Campos.Count > 0 ? ": " + string.Join(", ", cambio.Campos.Select(Formato.Campo)) : "")
+            </span>
+            <time datetime="@cambio.Fecha.ToString("O")">@Formato.Momento(cambio.Fecha)</time>
+        </li>
+    }
+</ol>

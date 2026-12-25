@@ -1,27 +1,66 @@
-@model PersonaDto
-
-<h2>Detalles de la Persona</h2>
-
-<div>
-    <h4>Persona</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">CC</dt>
-        <dd class="col-sm-10">@Model.Cc</dd>
-
-        <dt class="col-sm-2">Nombre</dt>
-        <dd class="col-sm-10">@Model.Nombre</dd>
-
-        <dt class="col-sm-2">Apellido</dt>
-        <dd class="col-sm-10">@Model.Apellido</dd>
-
-        <dt class="col-sm-2">Género</dt>
-        <dd class="col-sm-10">@Model.Genero</dd>
-
-        <dt class="col-sm-2">Edad</dt>
-        <dd class="col-sm-10">@Model.Edad</dd>
+@model PersonaFicha
+@{
+    var persona = Model.Persona;
+    var editor = User.IsInRole(Roles.Editor);
+    ViewData["Title"] = $"{persona.Nombre} {persona.Apellido}";
+}
+<div class="carnet">
+    <span class="iniciales" aria-hidden="true">@persona.Nombre[..1]@persona.Apellido[..1]</span>
+    <div>
+        <h1 class="carnet-nombre">@persona.Nombre @persona.Apellido</h1>
+        <p>C.C. @Formato.Cedula(persona.Cc)</p>
+    </div>
+    <dl>
+        <div><dt>Género</dt><dd>@Formato.Genero(persona.Genero)</dd></div>
+        <div><dt>Edad</dt><dd>@(persona.Edad is { } edad ? $"{edad} años" : "Sin dato")</dd></div>
     </dl>
 </div>
-
-<a href="@Url.Action("Edit", "PersonaView", new { id = Model.Cc })" class="btn btn-warning">Editar</a>
-<a href="@Url.Action("Index", "PersonaView")" class="btn btn-secondary">Volver a la Lista</a>
+<p class="acciones">
+    @if (User.IsInRole(Roles.Editor))
+    {
+        <a class="boton" asp-action="Edit" asp-route-id="@persona.Cc">Editar</a>
+        <a class="boton boton-peligro" asp-action="Delete" asp-route-id="@persona.Cc">Eliminar</a>
+    }
+    <a class="boton boton-claro" asp-action="Index">Volver a la lista</a>
+</p>
+<div class="columnas">
+    <section class="bloque">
+        <div class="cabecera">
+            <h2>Teléfonos</h2>
+            @if (editor)
+            {
+                <a asp-controller="TelefonoView" asp-action="Create" asp-route-duenio="@persona.Cc">Agregar teléfono</a>
+            }
+        </div>
+        @if (Model.Telefonos.Count == 0)
+        {
+            <p class="tenue">Sin teléfonos registrados.</p>
+        }
+        <ul class="fichas">
+            @foreach (var telefono in Model.Telefonos)
+            {
+                <li><a asp-controller="TelefonoView" asp-action="Details" asp-route-num="@telefono.Num"><strong>@telefono.Num</strong> <span>@telefono.Oper</span></a></li>
+            }
+        </ul>
+    </section>
+    <section class="bloque">
+        <div class="cabecera">
+            <h2>Estudios</h2>
+            @if (editor)
+            {
+                <a asp-controller="EstudioView" asp-action="Create" asp-route-ccPer="@persona.Cc">Agregar estudio</a>
+            }
+        </div>
+        @if (Model.Estudios.Count == 0)
+        {
+            <p class="tenue">Sin estudios registrados.</p>
+        }
+        <ul class="fichas">
+            @foreach (var estudio in Model.Estudios)
+            {
+                <li><a asp-controller="EstudioView" asp-action="Details" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer"><strong>@estudio.Profesion</strong> <span>@(estudio.Univer ?? "Sin universidad"), @Formato.Fecha(estudio.Fecha)</span></a></li>
+            }
+        </ul>
+    </section>
+</div>
+<vc:historial entidad="Persona" clave="@persona.Cc.ToString()"></vc:historial>

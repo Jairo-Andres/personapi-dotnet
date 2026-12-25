@@ -1,26 +1,14 @@
 @model TelefonoDto
-
-<h2>Crear Nuevo Teléfono</h2>
-
-<form asp-action="Create" method="post" class="form-horizontal">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="form-group">
-        <label asp-for="Num" class="control-label"></label>
-        <input asp-for="Num" class="form-control" />
-        <span asp-validation-for="Num" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Oper" class="control-label"></label>
-        <input asp-for="Oper" class="form-control" />
-        <span asp-validation-for="Oper" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Duenio" class="control-label"></label>
-        <input asp-for="Duenio" class="form-control" type="number" />
-        <span asp-validation-for="Duenio" class="text-danger"></span>
-    </div>
-    <div class="form-group mt-3">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a class="btn btn-secondary" asp-action="Index">Cancelar</a>
-    </div>
+@{
+    ViewData["Title"] = "Agregar teléfono";
+    ViewData["Nuevo"] = true;
+}
+<h1>Agregar teléfono</h1>
+<form asp-action="Create" method="post" class="formulario">
+    <div asp-validation-summary="ModelOnly" class="aviso aviso-error" role="alert"></div>
+    <partial name="_Campos" />
+    <p class="acciones">
+        <button type="submit" class="boton">Guardar</button>
+        <a class="boton boton-claro" asp-action="Index">Cancelar</a>
+    </p>
 </form>

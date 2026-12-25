@@ -1,22 +1,14 @@
 @model TelefonoDto
-
-<h2>Editar Teléfono</h2>
-
-<form asp-action="Edit" method="post" class="form-horizontal">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <input type="hidden" asp-for="Num" />
-    <div class="form-group">
-        <label asp-for="Oper" class="control-label"></label>
-        <input asp-for="Oper" class="form-control" />
-        <span asp-validation-for="Oper" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Duenio" class="control-label"></label>
-        <input asp-for="Duenio" class="form-control" type="number" />
-        <span asp-validation-for="Duenio" class="text-danger"></span>
-    </div>
-    <div class="form-group mt-3">
-        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-    </div>
+@{
+    ViewData["Title"] = "Editar teléfono";
+    ViewData["Nuevo"] = false;
+}
+<h1>Editar teléfono</h1>
+<form asp-action="Edit" method="post" class="formulario">
+    <div asp-validation-summary="ModelOnly" class="aviso aviso-error" role="alert"></div>
+    <partial name="_Campos" />
+    <p class="acciones">
+        <button type="submit" class="boton">Guardar cambios</button>
+        <a class="boton boton-claro" asp-action="Index">Cancelar</a>
+    </p>
 </form>

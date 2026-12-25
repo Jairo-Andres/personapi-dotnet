@@ -31,8 +31,11 @@ public static class DatabaseSetup
                 "Falta la cadena de conexión. Define ConnectionStrings__DefaultConnection (ver README).");
         }
 
-        builder.Services.AddDbContext<PersonaDbContext>(db =>
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddSingleton<AuditInterceptor>();
+        builder.Services.AddDbContext<PersonaDbContext>((services, db) =>
         {
+            db.AddInterceptors(services.GetRequiredService<AuditInterceptor>());
             switch (options.Provider)
             {
                 case "SqlServer":

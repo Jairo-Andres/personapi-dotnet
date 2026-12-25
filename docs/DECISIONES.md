@@ -89,3 +89,17 @@ Un token no se puede anular antes de que caduque. Una hora limita el daño si se
 La lista devuelve `items`, `total`, `pagina` y `paginas`. Es fácil de usar y suficiente para miles de filas.
 
 **Coste:** con millones de filas, las páginas lejanas serían lentas y convendría paginar por la última clave vista. La búsqueda por «contiene» tampoco usa índices.
+
+## 15. El historial se escribe en un solo sitio
+
+Un interceptor de EF Core anota cada creación, edición y eliminación en la misma transacción que la guarda. Así una operación nueva queda registrada sin que nadie tenga que acordarse, y no puede haber un cambio sin su anotación.
+
+Guarda qué campos cambiaron, pero no sus valores. Copiarlos conservaría datos personales de alguien que pidió que lo borraran.
+
+**Coste:** no permite deshacer un cambio. Lo que se modifique directamente en la base de datos no queda anotado. La clave sí se guarda, y en una persona es su cédula.
+
+## 16. Estilos propios, sin marco ni JavaScript
+
+Las páginas cargaban Bootstrap y jQuery, unos 8 MB en el repositorio, para un menú desplegable y unos botones. Ahora hay una hoja de estilos y una tipografía servida desde el propio sitio. Las listas pasan de tabla a tarjetas en el móvil y los colores siguen el modo claro u oscuro del sistema.
+
+**Coste:** la validación completa la hace el servidor; el navegador solo comprueba lo básico, como los campos obligatorios. Un componente complejo habría que escribirlo.

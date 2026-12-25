@@ -75,6 +75,10 @@ public class ListasTests(AppFixture app) : AppTest(app)
         Assert.Equal(1, Assert.Single((await ListarAsync<ProfesionDto>("/api/Profesion?buscar=medi")).Items).Id);
         Assert.Equal(1, Assert.Single((await ListarAsync<EstudioDto>("/api/Estudio?buscar=javeriana")).Items).IdProf);
         Assert.Equal("Tigo", Assert.Single((await ListarAsync<TelefonoDto>("/api/Telefono?buscar=311")).Items).Oper);
+
+        // También por los nombres que se muestran, aunque estén en otra tabla.
+        Assert.Equal("Ana Rojas", Assert.Single((await ListarAsync<EstudioDto>("/api/Estudio?buscar=medicina")).Items).Persona);
+        Assert.NotEmpty((await ListarAsync<TelefonoDto>("/api/Telefono?buscar=ana%20ro")).Items);
     }
 
     [Theory]

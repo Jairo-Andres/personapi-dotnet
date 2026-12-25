@@ -13,6 +13,8 @@ builder.Services.AddScoped<PersonaService>();
 builder.Services.AddScoped<ProfesionService>();
 builder.Services.AddScoped<EstudioService>();
 builder.Services.AddScoped<TelefonoService>();
+builder.Services.AddScoped<CambioService>();
+builder.Services.AddScoped<ResumenService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddProblemDetails();

@@ -22,8 +22,9 @@ flowchart TD
 | `Controllers/Api/` | Traduce resultados a códigos HTTP |
 | `Controllers/Web/` | Traduce resultados a mensajes en el formulario; exige el token CSRF |
 | `Services/` | Reglas: duplicados, referencias y qué se puede borrar |
-| `Data/` | Modelo de EF Core, elección de proveedor y datos de ejemplo |
-| `Infrastructure/` | Errores no previstos y comprobación de salud |
+| `Data/` | Modelo de EF Core, historial de cambios, elección de proveedor y datos de ejemplo |
+| `Views/`, `wwwroot/` | Páginas y estilos propios, sin JavaScript |
+| `Infrastructure/` | Errores no previstos, cabeceras, formato de los datos y comprobación de salud |
 | `Migrations/` | Esquema de SQL Server |
 
 Los controladores no consultan la base de datos y los servicios no conocen HTTP. Por eso una regla nueva se escribe una vez y vale para la API y para la web.
@@ -58,10 +59,20 @@ erDiagram
         nvarchar(45) oper
         bigint duenio FK
     }
+    cambio {
+        bigint id PK
+        datetime2 fecha "UTC"
+        nvarchar(256) usuario
+        nvarchar(20) accion
+        nvarchar(20) entidad
+        nvarchar(50) clave
+        nvarchar(200) campos "solo nombres"
+    }
 ```
 
 - **Al borrar una persona** con teléfonos o estudios, la operación se rechaza.
 - **Al borrar una profesión**, sus estudios se borran con ella.
+- **`cambio`** es el historial. No tiene claves foráneas, para que siga ahí cuando el registro ya no exista.
 
 Los usuarios y roles están en las tablas `AspNet*` de ASP.NET Core Identity.
 

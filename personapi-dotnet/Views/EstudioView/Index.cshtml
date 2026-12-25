@@ -1,40 +1,49 @@
 @model PagedResult<EstudioDto>
-
-<h2>Lista de Estudios</h2>
-
-@if (User.IsInRole(Roles.Editor))
-{
-    <a asp-action="Create" class="btn btn-primary my-3">Agregar Nuevo Estudio</a>
+@{
+    ViewData["Title"] = "Estudios";
+    ViewData["Pista"] = "Persona, profesión o universidad";
+    var editor = User.IsInRole(Roles.Editor);
 }
+<div class="cabecera">
+    <h1>Estudios</h1>
+    @if (editor)
+    {
+        <a class="boton" asp-action="Create">Agregar estudio</a>
+    }
+</div>
 <partial name="_Buscador" />
-<table class="table table-striped table-hover">
-    <thead class="thead-dark">
-        <tr>
-            <th>Id Profesión</th>
-            <th>Cédula Persona</th>
-            <th>Fecha</th>
-            <th>Universidad</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var estudio in Model.Items)
-        {
+@if (Model.Items.Count > 0)
+{
+    <table class="lista">
+        <thead>
             <tr>
-                <td>@estudio.IdProf</td>
-                <td>@estudio.CcPer</td>
-                <td>@estudio.Fecha</td>
-                <td>@estudio.Univer</td>
-                <td>
-                    <a asp-action="Details" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-info btn-sm">Detalles</a>
-                    @if (User.IsInRole(Roles.Editor))
-                    {
-                        <a asp-action="Edit" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-warning btn-sm">Editar</a>
-                        <a asp-action="Delete" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" class="btn btn-danger btn-sm">Eliminar</a>
-                    }
-                </td>
+                <th scope="col">Persona</th>
+                <th scope="col">Profesión</th>
+                <th scope="col">Universidad</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Acciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var estudio in Model.Items)
+            {
+                var nombre = $"{estudio.Profesion} de {estudio.Persona}";
+                <tr>
+                    <td data-campo="Persona"><a asp-controller="PersonaView" asp-action="Details" asp-route-id="@estudio.CcPer">@estudio.Persona</a></td>
+                    <td data-campo="Profesión"><strong>@estudio.Profesion</strong></td>
+                    <td data-campo="Universidad">@(estudio.Univer ?? "Sin dato")</td>
+                    <td data-campo="Fecha">@Formato.Fecha(estudio.Fecha)</td>
+                    <td class="acciones">
+                        <a asp-action="Details" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" aria-label="Detalles de @nombre">Detalles</a>
+                        @if (editor)
+                        {
+                            <a asp-action="Edit" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" aria-label="Editar @nombre">Editar</a>
+                            <a class="peligro" asp-action="Delete" asp-route-idProf="@estudio.IdProf" asp-route-ccPer="@estudio.CcPer" aria-label="Eliminar @nombre">Eliminar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 <partial name="_Paginas" />

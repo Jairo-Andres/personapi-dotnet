@@ -25,7 +25,11 @@ public class TelefonoDto
     [Range(1, Limites.CedulaMaxima, ErrorMessage = "La cédula debe ser un número positivo de hasta 10 dígitos.")]
     public long Duenio { get; set; }
 
-    internal static TelefonoDto From(Telefono t) => new() { Num = t.Num, Oper = t.Oper, Duenio = t.Duenio };
+    /// <summary>Nombre del dueño. Solo aparece al consultar.</summary>
+    public string? Persona { get; internal init; }
+
+    internal static TelefonoDto From(Telefono t) =>
+        new() { Num = t.Num, Oper = t.Oper, Duenio = t.Duenio, Persona = t.DuenioNavigation?.NombreCompleto };
 
     internal void CopyTo(Telefono t) => (t.Oper, t.Duenio) = (Oper, Duenio);
 }

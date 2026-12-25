@@ -1,22 +1,18 @@
 @model ProfesionDto
-
-<h2>Detalles de la Profesión</h2>
-
-<div>
-    <h4>Profesion</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Id</dt>
-        <dd class="col-sm-10">@Model.Id</dd>
-
-        <dt class="col-sm-2">Nombre</dt>
-        <dd class="col-sm-10">@Model.Nom</dd>
-
-        <dt class="col-sm-2">Descripción</dt>
-        <dd class="col-sm-10">@Model.Des</dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
-    <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
-</div>
+@{
+    ViewData["Title"] = Model.Nom;
+}
+<h1>@ViewData["Title"]</h1>
+<dl class="datos">
+    <div><dt>Id</dt><dd>@Model.Id</dd></div>
+    <div><dt>Descripción</dt><dd>@(Model.Des ?? "Sin descripción")</dd></div>
+</dl>
+<p class="acciones">
+    @if (User.IsInRole(Roles.Editor))
+    {
+        <a class="boton" asp-action="Edit" asp-route-id="@Model.Id">Editar</a>
+        <a class="boton boton-peligro" asp-action="Delete" asp-route-id="@Model.Id">Eliminar</a>
+    }
+    <a class="boton boton-claro" asp-action="Index">Volver a la lista</a>
+</p>
+<vc:historial entidad="Profesion" clave="@Model.Id.ToString()"></vc:historial>

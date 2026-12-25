@@ -1,23 +1,14 @@
 @model EstudioDto
-
-<h2>Editar Estudio</h2>
-
-<form asp-action="Edit" method="post" class="form-horizontal">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <input type="hidden" asp-for="IdProf" />
-    <input type="hidden" asp-for="CcPer" />
-    <div class="form-group">
-        <label asp-for="Fecha" class="control-label"></label>
-        <input asp-for="Fecha" class="form-control" type="date" />
-        <span asp-validation-for="Fecha" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="Univer" class="control-label"></label>
-        <input asp-for="Univer" class="form-control" />
-        <span asp-validation-for="Univer" class="text-danger"></span>
-    </div>
-    <div class="form-group mt-3">
-        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-    </div>
+@{
+    ViewData["Title"] = "Editar estudio";
+    ViewData["Nuevo"] = false;
+}
+<h1>Editar estudio</h1>
+<form asp-action="Edit" method="post" class="formulario">
+    <div asp-validation-summary="ModelOnly" class="aviso aviso-error" role="alert"></div>
+    <partial name="_Campos" />
+    <p class="acciones">
+        <button type="submit" class="boton">Guardar cambios</button>
+        <a class="boton boton-claro" asp-action="Index">Cancelar</a>
+    </p>
 </form>

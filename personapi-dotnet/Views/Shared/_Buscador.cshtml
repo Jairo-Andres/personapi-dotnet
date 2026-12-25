@@ -1,9 +1,11 @@
-<form method="get" class="row g-2 mb-3" role="search">
-    <div class="col-auto">
-        <input type="search" name="buscar" value="@Context.Request.Query["buscar"]" maxlength="100"
-               class="form-control" placeholder="Buscar" aria-label="Buscar" />
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Buscar</button>
-    </div>
+@{
+    string? buscar = Context.Request.Query["buscar"];
+}
+<form method="get" class="buscador" role="search">
+    <input type="search" name="buscar" value="@buscar" maxlength="100" placeholder="@ViewData["Pista"]" aria-label="Buscar" />
+    <button type="submit" class="boton boton-claro">Buscar</button>
+    @if (!string.IsNullOrWhiteSpace(buscar))
+    {
+        <a asp-action="Index">Quitar búsqueda</a>
+    }
 </form>

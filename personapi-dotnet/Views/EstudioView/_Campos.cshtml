@@ -1,0 +1,35 @@
+@model EstudioDto
+@inject ProfesionService Profesiones
+@if (ViewData["Nuevo"] is true)
+{
+    <div class="campo">
+        <label asp-for="CcPer"></label>
+        <input asp-for="CcPer" type="number" min="1" max="9999999999" list="personas" required />
+        <partial name="_OpcionesPersona" />
+        <span asp-validation-for="CcPer" class="fallo"></span>
+    </div>
+    <div class="campo">
+        <label asp-for="IdProf"></label>
+        <select asp-for="IdProf" required asp-items="@(new SelectList(await Profesiones.AllAsync(Context.RequestAborted), "Id", "Nom"))">
+            <option value="">Elige una profesión</option>
+        </select>
+        <span asp-validation-for="IdProf" class="fallo"></span>
+    </div>
+}
+else
+{
+    <input type="hidden" asp-for="IdProf" />
+    <input type="hidden" asp-for="CcPer" />
+    <p class="fijo"><span>Persona</span> <strong>@(Model.Persona ?? Formato.Cedula(Model.CcPer))</strong></p>
+    <p class="fijo"><span>Profesión</span> <strong>@(Model.Profesion ?? Model.IdProf.ToString())</strong></p>
+}
+<div class="campo">
+    <label asp-for="Univer"></label>
+    <input asp-for="Univer" />
+    <span asp-validation-for="Univer" class="fallo"></span>
+</div>
+<div class="campo">
+    <label asp-for="Fecha"></label>
+    <input asp-for="Fecha" type="date" />
+    <span asp-validation-for="Fecha" class="fallo"></span>
+</div>

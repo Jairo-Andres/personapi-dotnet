@@ -7,20 +7,26 @@ namespace personapi_dotnet.Services;
 
 public class EstudioService(PersonaDbContext db)
 {
+    private IQueryable<Estudio> WithNames => db.Estudios.Include(e => e.CcPerNavigation).Include(e => e.IdProfNavigation);
+
     public Task<PagedResult<EstudioDto>> ListAsync(ListQuery query, CancellationToken ct)
     {
-        IQueryable<Estudio> rows = db.Estudios;
+        var rows = WithNames;
         if (query.LikePattern() is { } like)
         {
             rows = rows.Where(e => EF.Functions.Like(e.CcPer.ToString(), like, Paging.Escape)
-                || EF.Functions.Like(e.Univer!, like, Paging.Escape));
+                || EF.Functions.Like(e.Univer!, like, Paging.Escape)
+                || EF.Functions.Like(e.IdProfNavigation!.Nom, like, Paging.Escape)
+                || EF.Functions.Like(e.CcPerNavigation!.Nombre + " " + e.CcPerNavigation.Apellido, like, Paging.Escape));
         }
 
         return rows.OrderBy(e => e.CcPer).ThenBy(e => e.IdProf).ToPageAsync(query, EstudioDto.From, ct);
     }
 
     public async Task<EstudioDto?> GetAsync(int idProf, long ccPer, CancellationToken ct) =>
-        await db.Estudios.FindAsync([idProf, ccPer], ct) is { } estudio ? EstudioDto.From(estudio) : null;
+        await WithNames.AsNoTracking().FirstOrDefaultAsync(e => e.IdProf == idProf && e.CcPer == ccPer, ct) is { } estudio
+            ? EstudioDto.From(estudio)
+            : null;
 
     public async Task<OperationResult> CreateAsync(EstudioDto dto, CancellationToken ct)
     {

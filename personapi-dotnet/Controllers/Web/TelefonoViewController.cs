@@ -16,7 +16,7 @@ public class TelefonoViewController(TelefonoService service) : WebControllerBase
 
     [HttpGet]
     [Authorize(Roles = Roles.Editor)]
-    public IActionResult Create() => View();
+    public IActionResult Create(long? duenio) => View(duenio is { } cc ? new TelefonoDto { Duenio = cc } : null);
 
     [HttpPost]
     [Authorize(Roles = Roles.Editor)]

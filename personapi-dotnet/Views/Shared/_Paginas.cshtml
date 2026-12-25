@@ -5,15 +5,24 @@
     int total = Model.Total;
     string? buscar = Context.Request.Query["buscar"];
 }
-
-<nav class="d-flex align-items-center gap-3" aria-label="Páginas">
-    @if (pagina > 1)
-    {
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-buscar="@buscar" asp-route-pagina="@(Math.Min(pagina - 1, Math.Max(paginas, 1)))">Anterior</a>
-    }
-    <span>@(total == 0 ? "Sin resultados" : $"Página {pagina} de {paginas} · {total} en total")</span>
-    @if (pagina < paginas)
-    {
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-buscar="@buscar" asp-route-pagina="@(pagina + 1)">Siguiente</a>
-    }
-</nav>
+@if (total == 0)
+{
+    <div class="vacio">
+        <p><strong>@(string.IsNullOrWhiteSpace(buscar) ? "Todavía no hay nada aquí" : "Sin resultados")</strong></p>
+        <p>@(string.IsNullOrWhiteSpace(buscar) ? "Lo que se registre aparecerá en esta lista." : $"Nada coincide con «{buscar}». Prueba con otra palabra.")</p>
+    </div>
+}
+else
+{
+    <nav class="paginas" aria-label="Páginas">
+        <span>Página @pagina de @paginas · @total en total</span>
+        @if (pagina > 1)
+        {
+            <a class="boton boton-claro" asp-action="Index" asp-route-buscar="@buscar" asp-route-pagina="@(Math.Min(pagina - 1, Math.Max(paginas, 1)))">Anterior</a>
+        }
+        @if (pagina < paginas)
+        {
+            <a class="boton boton-claro" asp-action="Index" asp-route-buscar="@buscar" asp-route-pagina="@(pagina + 1)">Siguiente</a>
+        }
+    </nav>
+}

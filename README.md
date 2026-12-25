@@ -22,7 +22,11 @@ Está en Azure con niveles gratuitos y datos inventados. Si lleva un rato sin us
 | Reglas repetidas en ocho controladores | Una capa de servicios compartida |
 | Sin inicio de sesión | JWT en la API, cookie en la web y dos roles |
 | Listas completas | Paginación y búsqueda |
+| Sin rastro de quién cambió algo | Historial con usuario, fecha y campos editados |
+| Plantilla de Bootstrap con ids en vez de nombres | Diseño propio, adaptado a móvil y modo oscuro |
 | Sin pruebas | Pruebas automáticas con SQLite y SQL Server |
+
+![Ficha de una persona con sus teléfonos, estudios y últimos cambios](docs/img/ficha.png)
 
 ![Una persona con teléfonos no se puede borrar y la página explica por qué](docs/img/borrado-rechazado.png)
 
@@ -40,6 +44,8 @@ dotnet run --project personapi-dotnet
 
 - Páginas web: <http://localhost:5135>
 - API en Swagger: <http://localhost:5135/swagger>
+
+Si ya tenías una copia anterior, borra `personapi-dotnet/personapi.db`: en desarrollo la base no se migra, se vuelve a crear.
 
 En desarrollo hay dos usuarios de ejemplo:
 
@@ -65,10 +71,11 @@ Queda en <http://localhost:8095>.
 | Profesiones | `/api/Profesion`, `/api/Profesion/{id}` |
 | Estudios | `/api/Estudio`, `/api/Estudio/{idProf}/{ccPer}` |
 | Teléfonos | `/api/Telefono`, `/api/Telefono/{num}` |
+| Historial (solo consulta) | `/api/Cambio` |
 
 ![Endpoints documentados en Swagger](docs/img/swagger.png)
 
-Todas admiten `GET`, `POST`, `PUT` y `DELETE`. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
+Salvo el historial, todas admiten `GET`, `POST`, `PUT` y `DELETE`. Las listas aceptan `?buscar=`, `pagina` y `tamano` (hasta 100). `/health` indica si hay conexión con la base.
 
 Primero se pide un token en `/api/Auth/login`. En Swagger se pega en el botón **Authorize**.
 
@@ -123,4 +130,4 @@ dotnet ef migrations add <Nombre> --project personapi-dotnet       # tras cambia
 
 - Los usuarios se crean por configuración: no hay registro, recuperación de contraseña ni pantalla para administrarlos.
 - Un token sigue siendo válido hasta que caduca (una hora), aunque al usuario se le quite el rol.
-- No guarda quién hizo cada cambio.
+- El historial no guarda los valores anteriores, así que no sirve para deshacer un cambio.

@@ -16,7 +16,7 @@ public class EstudioViewController(EstudioService service) : WebControllerBase
 
     [HttpGet]
     [Authorize(Roles = Roles.Editor)]
-    public IActionResult Create() => View();
+    public IActionResult Create(long? ccPer) => View(ccPer is { } cc ? new EstudioDto { CcPer = cc } : null);
 
     [HttpPost]
     [Authorize(Roles = Roles.Editor)]

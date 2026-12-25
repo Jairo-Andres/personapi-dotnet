@@ -1,29 +1,22 @@
 @model EstudioDto
-
-<h2>Eliminar Estudio</h2>
-
-<h3>¿Estás seguro de que deseas eliminar este estudio?</h3>
-<div>
-    <h4>Estudio</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Id Profesión</dt>
-        <dd class="col-sm-10">@Model.IdProf</dd>
-
-        <dt class="col-sm-2">Cédula Persona</dt>
-        <dd class="col-sm-10">@Model.CcPer</dd>
-
-        <dt class="col-sm-2">Fecha</dt>
-        <dd class="col-sm-10">@Model.Fecha</dd>
-
-        <dt class="col-sm-2">Universidad</dt>
-        <dd class="col-sm-10">@Model.Univer</dd>
-    </dl>
-</div>
+@{
+    ViewData["Title"] = "Eliminar " + (Model.Profesion ?? "Estudio");
+}
+<h1>¿Eliminar este estudio?</h1>
+<p class="entrada">No se puede deshacer.</p>
+<dl class="datos">
+    <div><dt>Profesión</dt><dd>@Model.Profesion</dd></div>
+    <div><dt>Persona</dt><dd><a asp-controller="PersonaView" asp-action="Details" asp-route-id="@Model.CcPer">@Model.Persona</a></dd></div>
+    <div><dt>Cédula</dt><dd>@Formato.Cedula(Model.CcPer)</dd></div>
+    <div><dt>Universidad</dt><dd>@(Model.Univer ?? "Sin dato")</dd></div>
+    <div><dt>Fecha</dt><dd>@Formato.Fecha(Model.Fecha)</dd></div>
+</dl>
 <form asp-action="Delete" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div asp-validation-summary="ModelOnly" class="aviso aviso-error" role="alert"></div>
     <input type="hidden" asp-for="IdProf" />
     <input type="hidden" asp-for="CcPer" />
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    <p class="acciones">
+        <button type="submit" class="boton boton-peligro">Eliminar</button>
+        <a class="boton boton-claro" asp-action="Index">Cancelar</a>
+    </p>
 </form>

@@ -8,6 +8,8 @@ public class Persona
     public string Genero { get; set; } = null!;
     public int? Edad { get; set; }
 
+    public string NombreCompleto => $"{Nombre} {Apellido}";
+
     public ICollection<Estudio> Estudios { get; set; } = [];
     public ICollection<Telefono> Telefonos { get; set; } = [];
 }

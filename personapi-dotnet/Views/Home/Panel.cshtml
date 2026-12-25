@@ -1,0 +1,35 @@
+@model Resumen
+@{
+    ViewData["Title"] = "Inicio";
+    ViewData["ConRegistro"] = true;
+    (string Controlador, string Texto, int Total)[] conteos =
+    [
+        ("PersonaView", "Personas", Model.Personas), ("ProfesionView", "Profesiones", Model.Profesiones),
+        ("EstudioView", "Estudios", Model.Estudios), ("TelefonoView", "Teléfonos", Model.Telefonos),
+    ];
+}
+<div class="cabecera">
+    <h1>Hola, @User.Identity!.Name</h1>
+    @if (User.IsInRole(Roles.Editor))
+    {
+        <a class="boton" asp-controller="PersonaView" asp-action="Create">Agregar persona</a>
+    }
+</div>
+<ul class="conteos">
+    @foreach (var (controlador, texto, total) in conteos)
+    {
+        <li><a asp-controller="@controlador" asp-action="Index"><strong>@total</strong> @texto</a></li>
+    }
+</ul>
+<section class="bloque">
+    <h2>Actividad reciente</h2>
+    @if (Model.Cambios.Count == 0)
+    {
+        <p class="tenue">Aquí aparecerá cada registro que se cree, edite o elimine.</p>
+    }
+    else
+    {
+        <partial name="_Cambios" model="Model.Cambios" />
+        <p><a asp-controller="Historial" asp-action="Index">Ver todo el historial</a></p>
+    }
+</section>

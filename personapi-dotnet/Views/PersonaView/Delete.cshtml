@@ -1,31 +1,20 @@
 @model PersonaDto
-
-<h2>Eliminar Persona</h2>
-
-<div>
-    <h4>¿Estás seguro de que quieres eliminar a esta persona?</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">CC</dt>
-        <dd class="col-sm-10">@Model.Cc</dd>
-
-        <dt class="col-sm-2">Nombre</dt>
-        <dd class="col-sm-10">@Model.Nombre</dd>
-
-        <dt class="col-sm-2">Apellido</dt>
-        <dd class="col-sm-10">@Model.Apellido</dd>
-
-        <dt class="col-sm-2">Género</dt>
-        <dd class="col-sm-10">@Model.Genero</dd>
-
-        <dt class="col-sm-2">Edad</dt>
-        <dd class="col-sm-10">@Model.Edad</dd>
-    </dl>
-</div>
-
+@{
+    ViewData["Title"] = "Eliminar " + ($"{Model.Nombre} {Model.Apellido}");
+}
+<h1>¿Eliminar esta persona?</h1>
+<p class="entrada">No se puede deshacer.</p>
+<dl class="datos">
+    <div><dt>Nombre</dt><dd>@Model.Nombre @Model.Apellido</dd></div>
+    <div><dt>Cédula</dt><dd>@Formato.Cedula(Model.Cc)</dd></div>
+    <div><dt>Género</dt><dd>@Formato.Genero(Model.Genero)</dd></div>
+    <div><dt>Edad</dt><dd>@(Model.Edad?.ToString() ?? "Sin dato")</dd></div>
+</dl>
 <form asp-action="Delete" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div asp-validation-summary="ModelOnly" class="aviso aviso-error" role="alert"></div>
     <input type="hidden" asp-for="Cc" />
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-    <a href="@Url.Action("Index", "PersonaView")" class="btn btn-secondary">Cancelar</a>
+    <p class="acciones">
+        <button type="submit" class="boton boton-peligro">Eliminar</button>
+        <a class="boton boton-claro" asp-action="Index">Cancelar</a>
+    </p>
 </form>

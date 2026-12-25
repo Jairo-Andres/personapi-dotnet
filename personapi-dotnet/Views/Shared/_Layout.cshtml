@@ -1,60 +1,59 @@
 @inject IConfiguration Configuracion
+@{
+    var seccion = ViewContext.RouteData.Values["controller"] as string;
+    var conSesion = User.Identity?.IsAuthenticated == true;
+    (string Controlador, string Texto)[] secciones =
+    [
+        ("PersonaView", "Personas"), ("ProfesionView", "Profesiones"), ("EstudioView", "Estudios"),
+        ("TelefonoView", "Teléfonos"), ("Historial", "Historial"),
+    ];
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewData["Title"] ?? "Gestión de personas") - personapi-dotnet</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Registro de personas, profesiones, estudios y teléfonos." />
+    <meta name="color-scheme" content="light dark" />
+    <title>@(ViewData["Title"] ?? "Registro de personas") - personapi</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">personapi-dotnet</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-                        aria-controls="menu" aria-expanded="false" aria-label="Abrir el menú">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse" id="menu">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="PersonaView" asp-action="Index">Personas</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="ProfesionView" asp-action="Index">Profesiones</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="EstudioView" asp-action="Index">Estudios</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="TelefonoView" asp-action="Index">Teléfonos</a></li>
-                        @if (Configuracion.GetValue<bool>("Swagger:Enabled"))
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" href="/swagger">API</a></li>
-                        }
-                    </ul>
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-flex align-items-center">
-                            <span class="navbar-text me-3">@User.Identity.Name</span>
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <a class="btn btn-outline-primary btn-sm" asp-controller="Cuenta" asp-action="Login">Entrar</a>
-                    }
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main class="pb-3">
-            @if (TempData["SuccessMessage"] is string mensaje)
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <header class="barra">
+        <a class="marca" asp-controller="Home" asp-action="Index"><img src="~/favicon.svg" alt="" width="32" height="32" />personapi</a>
+        <nav aria-label="Principal">
+            @if (conSesion)
             {
-                <div class="alert alert-success mt-3" role="status">@mensaje</div>
+                foreach (var (controlador, texto) in secciones)
+                {
+                    <a asp-controller="@controlador" asp-action="Index" aria-current="@(controlador == seccion ? "page" : null)">@texto</a>
+                }
             }
-            @RenderBody()
-        </main>
-    </div>
-
-    <script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+            @if (Configuracion.GetValue<bool>("Swagger:Enabled"))
+            {
+                <a href="~/swagger">API</a>
+            }
+        </nav>
+        @if (conSesion)
+        {
+            <form class="sesion" asp-controller="Cuenta" asp-action="Logout" method="post">
+                <span>@User.Identity!.Name</span>
+                <button type="submit">Salir</button>
+            </form>
+        }
+        else if (seccion != "Cuenta")
+        {
+            <div class="sesion"><a asp-controller="Cuenta" asp-action="Login">Entrar</a></div>
+        }
+    </header>
+    <main id="contenido" class="@(ViewData["Ancho"] is true ? "ancho" : "hoja")">
+        @if (TempData["SuccessMessage"] is string mensaje)
+        {
+            <p class="aviso aviso-ok" role="status">@mensaje</p>
+        }
+        @RenderBody()
+    </main>
 </body>
 </html>
