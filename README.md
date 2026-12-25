@@ -6,6 +6,10 @@ API REST y páginas web en **ASP.NET Core 10** para gestionar personas, profesio
 
 Empezó como laboratorio universitario de Arquitectura de Software. Después lo retomé como lo haría con un proyecto heredado: ejecutarlo, documentar sus fallos, corregirlos y dejar una prueba para que no vuelvan.
 
+**[Probar la demo](https://personapi-dotnet.azurewebsites.net/PersonaView)** · [API en Swagger](https://personapi-dotnet.azurewebsites.net/swagger) · usuario `lector`, contraseña `Lector-2026`
+
+Está en Azure con niveles gratuitos y datos inventados. Si lleva un rato sin uso, la primera carga puede tardar uno o dos minutos.
+
 ## Qué cambió
 
 | Antes | Ahora |
